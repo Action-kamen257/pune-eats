@@ -308,9 +308,8 @@ export default function Home() {
                 <button
                   key={rate || "any"}
                   type="button"
-                  className={`${styles.ratingBtn} ${
-                    minRating === rate ? styles.ratingBtnActive : ""
-                  }`}
+                  className={`${styles.ratingBtn} ${minRating === rate ? styles.ratingBtnActive : ""
+                    }`}
                   onClick={() => handleFilterChange(setMinRating, rate)}
                 >
                   {rate === "" ? "Any" : `${rate}+`}
@@ -427,9 +426,8 @@ export default function Home() {
                     <button
                       key={num}
                       type="button"
-                      className={`${styles.pageBtn} ${
-                        page === num ? styles.pageBtnActive : ""
-                      }`}
+                      className={`${styles.pageBtn} ${page === num ? styles.pageBtnActive : ""
+                        }`}
                       onClick={() => setPage(num)}
                       aria-current={page === num ? "page" : undefined}
                     >
@@ -464,7 +462,7 @@ export default function Home() {
       {selectedRestaurant && (
         <RestaurantModal
           restaurant={selectedRestaurant}
-          userRating={userRatings[selectedRestaurant._id] ?? 4}
+          userRating={userRatings[selectedRestaurant._id]}
           onRate={(value) => handleRateRestaurant(selectedRestaurant._id, value)}
           onClose={() => setSelectedRestaurant(null)}
         />

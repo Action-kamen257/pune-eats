@@ -8,7 +8,7 @@ import styles from "./components.module.css";
 
 export default function RestaurantModal({
   restaurant,
-  userRating = 4,
+  userRating,
   onRate,
   onClose,
 }) {
@@ -26,6 +26,10 @@ export default function RestaurantModal({
 
   const { name, locality, rating, votes, cuisines, costForTwo, phone, webLink } =
     restaurant;
+
+  const originalRating = Number(rating) || 0;
+  const activeRating = userRating ?? originalRating;
+  const hasUserRated = userRating !== undefined;
 
   const ratingSummary = `${rating ? rating.toFixed(1) : "N/A"} (${
     votes ? votes.toLocaleString() : 0
@@ -142,14 +146,19 @@ export default function RestaurantModal({
         <div className={styles.modalRatingSection}>
           <span className={styles.detailLabel}>
             <GlyphRevealText
-              text="Rate this restaurant"
+              text={
+                hasUserRated
+                  ? `Your rating: ${activeRating.toFixed(1)} / 5.0`
+                  : `Original rating: ${originalRating.toFixed(1)} / 5.0`
+              }
               baseDelay={420}
               stepDelay={35}
             />
           </span>
           <PeekRating
-            value={userRating}
+            value={activeRating}
             count={5}
+            step={0.1}
             shape="star"
             labels={["Poor", "Fair", "Good", "Great", "Superb"]}
             activeColor="#ffb627"

@@ -13,6 +13,10 @@ const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 const SHAPES = { star: StarIcon, heart: FavouriteIcon, bolt: FlashIcon };
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const roundToStep = (val, step) => {
+  const decimals = step < 1 ? Math.max(1, String(step).split('.')[1]?.length || 1) : 0;
+  return Number((Math.round(val / step) * step).toFixed(decimals));
+};
 const reducedMotion = () =>
   typeof window !== 'undefined' &&
   !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -23,6 +27,7 @@ export default function PeekRating({
   onChange,
   onPreview,
   count = 5,
+  step = 1,
   shape = 'star',
   icon,
   labels = [],
@@ -43,7 +48,9 @@ export default function PeekRating({
   className = ''
 }) {
   const [inner, setInner] = useState(defaultValue);
-  const value = clamp(valueProp ?? inner, 0, count);
+  const safeStep = step > 0 && step <= 1 ? step : 1;
+  const isFractional = safeStep < 1;
+  const value = clamp(Number(valueProp ?? inner) || 0, 0, count);
   const interactive = !readOnly && !disabled;
 
   const rootRef = useRef(null);
@@ -52,6 +59,7 @@ export default function PeekRating({
   const starEls = useRef([]);
   const liftEls = useRef([]);
   const glyphEls = useRef([]);
+  const fillEls = useRef([]);
   const st = useRef({
     hover: null,
     pressing: false,
@@ -64,30 +72,46 @@ export default function PeekRating({
   const paint = () => {
     const { hover, settled, rtl } = st.current;
     const previewing = hover !== null && !settled;
-    const shown = previewing ? hover + 1 : value;
+    const shown = previewing ? hover : value;
+    const hoverIndex = previewing ? clamp(Math.ceil(hover) - 1, 0, count - 1) : -1;
     const still = reducedMotion();
 
     for (let i = 0; i < count; i++) {
       const liftEl = liftEls.current[i];
       const glyphEl = glyphEls.current[i];
-      if (!liftEl || !glyphEl) continue;
-      const lifted = previewing && !still && i <= hover;
+      const fillEl = fillEls.current[i];
+      if (!liftEl || !glyphEl || !fillEl) continue;
+
+      const lifted = previewing && !still && i <= hoverIndex;
       liftEl.style.transform = lifted
-        ? `translateY(${-lift * Math.max(0.25, 1 - (hover - i) * 0.22)}px) scale(${i === hover ? magnify : 1})`
+        ? `translateY(${-lift * Math.max(0.25, 1 - (hoverIndex - i) * 0.22)}px) scale(${i === hoverIndex ? magnify : 1})`
         : 'translateY(0px) scale(1)';
-      glyphEl.dataset.lit = i < shown;
+
+      const fillFraction = clamp(shown - i, 0, 1);
+      const rightInset = ((1 - fillFraction) * 100).toFixed(2);
+      fillEl.style.clipPath = rtl
+        ? `inset(0 0 0 ${rightInset}%)`
+        : `inset(0 ${rightInset}% 0 0)`;
+      glyphEl.dataset.lit = fillFraction > 0 ? 'true' : 'false';
     }
 
     const tip = tipEl.current;
     if (!tip) return;
     if (previewing && showTip) {
       const row = rowRef.current;
-      const slot = row ? row.clientWidth / count : size;
-      const visual = rtl ? count - 1 - hover : hover;
+      const width = row ? row.clientWidth : size * count;
+      const ratio = clamp(hover / count, 0.05, 0.95);
+      const visualX = (rtl ? 1 - ratio : ratio) * width;
       const wasHidden = tip.dataset.show !== 'true';
       if (wasHidden) tip.style.transition = 'none';
-      tip.textContent = labels[hover] ?? String(hover + 1);
-      tip.style.transform = `translate(calc(${slot * (visual + 0.5)}px - 50%), 0)`;
+      const labelText = labels[hoverIndex];
+      const formattedVal = isFractional ? hover.toFixed(1) : String(hover);
+      tip.textContent = labelText
+        ? isFractional
+          ? `${formattedVal} · ${labelText}`
+          : labelText
+        : formattedVal;
+      tip.style.transform = `translate(calc(${visualX.toFixed(1)}px - 50%), 0)`;
       if (wasHidden) {
         void tip.offsetWidth;
         tip.style.transition = '';
@@ -99,12 +123,12 @@ export default function PeekRating({
   };
   useIsomorphicLayoutEffect(paint);
 
-  const setHover = index => {
-    if (index === st.current.hover) return;
-    st.current.hover = index;
-    if (index !== null) st.current.settled = false;
+  const setHover = nextHover => {
+    if (nextHover === st.current.hover) return;
+    st.current.hover = nextHover;
+    if (nextHover !== null) st.current.settled = false;
     paint();
-    onPreview?.(index === null ? null : index + 1);
+    onPreview?.(nextHover);
   };
   const setHoverRef = useRef(setHover);
   setHoverRef.current = setHover;
@@ -116,23 +140,31 @@ export default function PeekRating({
     st.current.rtl = getComputedStyle(row).direction === 'rtl';
   };
 
-  const indexAt = (x, y) => {
+  const valueAt = (x, y) => {
     const { rect, pressing, rtl } = st.current;
     if (!rect || !rect.width) return null;
     if (pressing && (y < rect.top - size || y > rect.bottom + size)) return null;
-    const index = clamp(Math.floor(((x - rect.left) / rect.width) * count), 0, count - 1);
-    return rtl ? count - 1 - index : index;
+    let ratio = clamp((x - rect.left) / rect.width, 0, 1);
+    if (rtl) ratio = 1 - ratio;
+    if (!isFractional) {
+      return clamp(Math.floor(ratio * count) + 1, 1, count);
+    }
+    const raw = ratio * count;
+    const snapped = roundToStep(raw, safeStep);
+    return clamp(snapped, safeStep, count);
   };
 
   const commit = (next, pop = true) => {
-    if (valueProp === undefined) setInner(next);
-    onChange?.(next);
+    const clamped = clamp(next, 0, count);
+    if (valueProp === undefined) setInner(clamped);
+    onChange?.(clamped);
     st.current.settled = true;
     paint();
-    const glyph = glyphEls.current[next - 1];
+    const targetIdx = clamp(Math.ceil(clamped) - 1, 0, count - 1);
+    const glyph = glyphEls.current[targetIdx];
     if (
       pop &&
-      next > 0 &&
+      clamped > 0 &&
       popScale > 1 &&
       glyph &&
       typeof glyph.animate === 'function' &&
@@ -165,7 +197,7 @@ export default function PeekRating({
     st.current.pointerId = e.pointerId;
     st.current.pressing = true;
     measure();
-    setHover(indexAt(e.clientX, e.clientY));
+    setHover(valueAt(e.clientX, e.clientY));
   };
 
   const handlePointerMove = e => {
@@ -174,7 +206,7 @@ export default function PeekRating({
     if (e.pointerType !== 'mouse' && !pressing) return;
     if (pressing && e.pointerId !== pointerId) return;
     if (!pressing && !st.current.rect) measure();
-    setHover(indexAt(e.clientX, e.clientY));
+    setHover(valueAt(e.clientX, e.clientY));
   };
 
   const endPress = e => {
@@ -183,8 +215,7 @@ export default function PeekRating({
     st.current.pressing = false;
     st.current.pointerId = null;
     if (e.type === 'pointerup' && hover !== null) {
-      const next = hover + 1;
-      commit(allowClear && next === value ? 0 : next);
+      commit(allowClear && hover === value ? 0 : hover);
     }
     if (e.type !== 'pointerup' || e.pointerType !== 'mouse') setHover(null);
   };
@@ -195,23 +226,24 @@ export default function PeekRating({
 
   const handleKeyDown = e => {
     if (!interactive) return;
-    const min = allowClear ? 0 : 1;
+    const min = allowClear ? 0 : safeStep;
     let next;
     switch (e.key) {
       case 'ArrowRight':
       case 'ArrowLeft': {
         const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
-        next = clamp(value + ((e.key === 'ArrowRight') !== rtl ? 1 : -1), min, count);
+        const delta = (e.key === 'ArrowRight') !== rtl ? safeStep : -safeStep;
+        next = clamp(roundToStep(value + delta, safeStep), min, count);
         break;
       }
       case 'ArrowUp':
-        next = clamp(value + 1, min, count);
+        next = clamp(roundToStep(value + safeStep, safeStep), min, count);
         break;
       case 'ArrowDown':
-        next = clamp(value - 1, min, count);
+        next = clamp(roundToStep(value - safeStep, safeStep), min, count);
         break;
       case 'Home':
-        next = 1;
+        next = safeStep;
         break;
       case 'End':
         next = count;
@@ -225,7 +257,8 @@ export default function PeekRating({
       case 'Enter': {
         const index = starEls.current.indexOf(e.target);
         if (index === -1) return;
-        next = allowClear && index + 1 === value ? 0 : index + 1;
+        const candidate = index + 1;
+        next = allowClear && candidate === value ? 0 : candidate;
         break;
       }
       default:
@@ -235,7 +268,6 @@ export default function PeekRating({
     rootRef.current?.setAttribute('data-instant', 'true');
     st.current.hover = null;
     commit(next, false);
-    starEls.current[Math.max(next, 1) - 1]?.focus();
   };
 
   useEffect(() => {
@@ -255,16 +287,29 @@ export default function PeekRating({
     };
   }, []);
 
-  const Star = readOnly ? 'span' : 'button';
   const shapeIcon = SHAPES[shape] || SHAPES.star;
   const tipHeight = clamp(Math.round(size * 0.72), 25, 34);
   const tipRoom = interactive && showTip ? tipHeight + Math.max(0, magnify - 1) * size + 5 : 0;
+  const renderGlyph = () =>
+    icon ?? (
+      <HugeiconsIcon
+        icon={shapeIcon}
+        size={size}
+        fill="currentColor"
+        strokeWidth={1.5}
+      />
+    );
 
   return (
     <div
       ref={rootRef}
-      role={readOnly ? 'img' : 'radiogroup'}
+      role={readOnly ? 'img' : isFractional ? 'slider' : 'radiogroup'}
+      tabIndex={interactive && isFractional ? 0 : undefined}
       aria-label={readOnly ? `${value} of ${count}` : ariaLabel}
+      aria-valuemin={!readOnly && isFractional ? (allowClear ? 0 : safeStep) : undefined}
+      aria-valuemax={!readOnly && isFractional ? count : undefined}
+      aria-valuenow={!readOnly && isFractional ? value : undefined}
+      aria-valuetext={!readOnly && isFractional ? `${value.toFixed(1)} out of ${count}` : undefined}
       aria-disabled={disabled || undefined}
       className={`peek-rating${className ? ` ${className}` : ''}`}
       style={{
@@ -295,24 +340,37 @@ export default function PeekRating({
           <span ref={tipEl} className="peek-rating__tip" aria-hidden="true" />
         ) : null}
         {Array.from({ length: count }, (_, i) => {
-          const checked = value === i + 1;
+          const checked = Math.round(value) === i + 1;
           const label = labels[i] ? `${i + 1} of ${count}, ${labels[i]}` : `${i + 1} of ${count}`;
+          const StarTag = readOnly || isFractional ? 'span' : 'button';
           return (
-            <Star
+            <StarTag
               key={i}
               ref={el => {
                 starEls.current[i] = el;
               }}
-              type={readOnly ? undefined : 'button'}
+              type={StarTag === 'button' ? 'button' : undefined}
               className="peek-rating__star"
-              role={readOnly ? undefined : 'radio'}
-              aria-checked={readOnly ? undefined : checked}
-              onClick={e => {
-                if (interactive && e.detail === 0) commit(allowClear && checked ? 0 : i + 1, false);
-              }}
-              aria-label={readOnly ? undefined : label}
-              aria-hidden={readOnly || undefined}
-              tabIndex={!interactive ? -1 : (value === 0 ? i === 0 : checked) ? 0 : -1}
+              role={StarTag === 'button' ? 'radio' : undefined}
+              aria-checked={StarTag === 'button' ? checked : undefined}
+              onClick={
+                StarTag === 'button'
+                  ? e => {
+                      if (interactive && e.detail === 0) commit(allowClear && checked ? 0 : i + 1, false);
+                    }
+                  : undefined
+              }
+              aria-label={StarTag === 'button' ? label : undefined}
+              aria-hidden={StarTag === 'span' ? true : undefined}
+              tabIndex={
+                StarTag === 'button'
+                  ? !interactive
+                    ? -1
+                    : (value === 0 ? i === 0 : checked)
+                      ? 0
+                      : -1
+                  : undefined
+              }
             >
               <span
                 ref={el => {
@@ -326,17 +384,18 @@ export default function PeekRating({
                   }}
                   className="peek-rating__glyph"
                 >
-                  {icon ?? (
-                    <HugeiconsIcon
-                      icon={shapeIcon}
-                      size={size}
-                      fill="currentColor"
-                      strokeWidth={1.5}
-                    />
-                  )}
+                  <span className="peek-rating__base">{renderGlyph()}</span>
+                  <span
+                    ref={el => {
+                      fillEls.current[i] = el;
+                    }}
+                    className="peek-rating__fill"
+                  >
+                    {renderGlyph()}
+                  </span>
                 </span>
               </span>
-            </Star>
+            </StarTag>
           );
         })}
       </div>

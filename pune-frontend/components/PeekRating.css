@@ -73,21 +73,40 @@
 }
 
 .peek-rating__glyph {
+  position: relative;
   display: block;
   width: var(--pr-size);
   height: var(--pr-size);
   color: var(--pr-idle);
-  transition: color 160ms ease;
 }
 
-.peek-rating__glyph > svg {
+.peek-rating__base,
+.peek-rating__fill {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.peek-rating__glyph[data-lit='true'] {
+.peek-rating__base {
+  color: var(--pr-idle);
+}
+
+.peek-rating__fill {
   color: var(--pr-active);
+  clip-path: inset(0 100% 0 0);
+  pointer-events: none;
+}
+
+.peek-rating__base > svg,
+.peek-rating__fill > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.peek-rating__glyph[data-lit='true'] .peek-rating__fill {
   filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--pr-active) 16%, transparent));
 }
 

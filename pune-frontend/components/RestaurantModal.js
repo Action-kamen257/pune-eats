@@ -2,9 +2,16 @@
 
 import { useEffect } from "react";
 import { ArrowUpRight, MapPin, Phone, Star, X } from "@phosphor-icons/react";
+import PeekRating from "./PeekRating";
+import GlyphRevealText from "./ui/glyph-reveal-text";
 import styles from "./components.module.css";
 
-export default function RestaurantModal({ restaurant, onClose }) {
+export default function RestaurantModal({
+  restaurant,
+  userRating = 4,
+  onRate,
+  onClose,
+}) {
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
@@ -19,6 +26,13 @@ export default function RestaurantModal({ restaurant, onClose }) {
 
   const { name, locality, rating, votes, cuisines, costForTwo, phone, webLink } =
     restaurant;
+
+  const ratingSummary = `${rating ? rating.toFixed(1) : "N/A"} (${
+    votes ? votes.toLocaleString() : 0
+  } votes)`;
+  const costSummary = costForTwo
+    ? `₹${costForTwo.toLocaleString()} for two`
+    : "N/A";
 
   const handleOverlayClick = (e) => {
     if (e.target === e.currentTarget) {
@@ -46,46 +60,113 @@ export default function RestaurantModal({ restaurant, onClose }) {
 
         <div className={styles.modalHeader}>
           <h2 id="restaurant-modal-title" className={styles.modalTitle}>
-            {name}
+            <GlyphRevealText text={name} baseDelay={30} stepDelay={45} />
           </h2>
-          <div className={styles.locality}>
+          <div className={styles.modalLocality}>
             <MapPin size={14} weight="regular" aria-hidden="true" />
-            <span>{locality || "Pune"}</span>
+            <GlyphRevealText
+              text={locality || "Pune"}
+              baseDelay={120}
+              stepDelay={40}
+            />
           </div>
         </div>
 
         <div className={styles.detailsGrid}>
           <div className={styles.detailItem}>
-            <span className={styles.detailLabel}>Rating</span>
+            <span className={styles.detailLabel}>
+              <GlyphRevealText text="Rating" baseDelay={160} stepDelay={35} />
+            </span>
             <span className={styles.detailValue}>
               <Star size={14} weight="fill" aria-hidden="true" />
-              {rating ? rating.toFixed(1) : "N/A"} (
-              {votes ? votes.toLocaleString() : 0} votes)
+              <GlyphRevealText
+                text={ratingSummary}
+                baseDelay={200}
+                stepDelay={40}
+              />
             </span>
           </div>
           <div className={styles.detailItem}>
-            <span className={styles.detailLabel}>Average cost</span>
+            <span className={styles.detailLabel}>
+              <GlyphRevealText
+                text="Average cost"
+                baseDelay={220}
+                stepDelay={35}
+              />
+            </span>
             <span className={styles.detailValue}>
-              {costForTwo ? `₹${costForTwo.toLocaleString()} for two` : "N/A"}
+              <GlyphRevealText
+                text={costSummary}
+                baseDelay={260}
+                stepDelay={40}
+              />
             </span>
           </div>
           <div className={styles.detailItem}>
-            <span className={styles.detailLabel}>Cuisines</span>
-            <span className={styles.detailValue}>{cuisines || "Not listed"}</span>
+            <span className={styles.detailLabel}>
+              <GlyphRevealText text="Cuisines" baseDelay={280} stepDelay={35} />
+            </span>
+            <span className={styles.detailValue}>
+              <GlyphRevealText
+                text={cuisines || "Not listed"}
+                baseDelay={320}
+                stepDelay={35}
+              />
+            </span>
           </div>
           <div className={styles.detailItem}>
-            <span className={styles.detailLabel}>Phone</span>
+            <span className={styles.detailLabel}>
+              <GlyphRevealText text="Phone" baseDelay={340} stepDelay={35} />
+            </span>
             <span className={styles.detailValue}>
               {phone ? (
                 <>
                   <Phone size={14} weight="regular" aria-hidden="true" />
-                  {phone}
+                  <GlyphRevealText
+                    text={phone}
+                    baseDelay={380}
+                    stepDelay={35}
+                  />
                 </>
               ) : (
-                "Not listed"
+                <GlyphRevealText
+                  text="Not listed"
+                  baseDelay={380}
+                  stepDelay={35}
+                />
               )}
             </span>
           </div>
+        </div>
+
+        <div className={styles.modalRatingSection}>
+          <span className={styles.detailLabel}>
+            <GlyphRevealText
+              text="Rate this restaurant"
+              baseDelay={420}
+              stepDelay={35}
+            />
+          </span>
+          <PeekRating
+            value={userRating}
+            count={5}
+            shape="star"
+            labels={["Poor", "Fair", "Good", "Great", "Superb"]}
+            activeColor="#ffb627"
+            idleColor="#52525b"
+            tipColor="#202023"
+            tipTextColor="#f5f5f5"
+            size={40}
+            lift={8}
+            magnify={1.15}
+            riseDuration={320}
+            popScale={1.5}
+            showTip
+            allowClear={false}
+            readOnly={false}
+            ariaLabel={`Rate ${name}`}
+            onChange={(val) => onRate?.(val)}
+          />
         </div>
 
         <div className={styles.actionRow}>

@@ -16,7 +16,6 @@ import {
 import styles from "./page.module.css";
 import RestaurantCard from "../components/RestaurantCard";
 import RestaurantModal from "../components/RestaurantModal";
-import PeekRating from "../components/PeekRating";
 import { supabase } from "../lib/supabase";
 
 const SKELETON_COUNT = 12;
@@ -396,34 +395,11 @@ export default function Home() {
             <>
               <div className={styles.grid}>
                 {restaurants.map((restaurant) => (
-                  <div key={restaurant._id} className={styles.cardWrapper}>
-                    <RestaurantCard
-                      restaurant={restaurant}
-                      onClick={() => setSelectedRestaurant(restaurant)}
-                    />
-                    <div className={styles.ratingDock}>
-                      <PeekRating
-                        value={userRatings[restaurant._id] ?? 4}
-                        count={5}
-                        shape="star"
-                        labels={["Poor", "Fair", "Good", "Great", "Superb"]}
-                        activeColor="#ffb627"
-                        idleColor="#52525b"
-                        tipColor="#202023"
-                        tipTextColor="#f5f5f5"
-                        size={40}
-                        lift={8}
-                        magnify={1.15}
-                        riseDuration={320}
-                        popScale={1.5}
-                        showTip
-                        allowClear={false}
-                        readOnly={false}
-                        ariaLabel={`Rate ${restaurant.name}`}
-                        onChange={(value) => handleRateRestaurant(restaurant._id, value)}
-                      />
-                    </div>
-                  </div>
+                  <RestaurantCard
+                    key={restaurant._id}
+                    restaurant={restaurant}
+                    onClick={() => setSelectedRestaurant(restaurant)}
+                  />
                 ))}
               </div>
 
@@ -488,6 +464,8 @@ export default function Home() {
       {selectedRestaurant && (
         <RestaurantModal
           restaurant={selectedRestaurant}
+          userRating={userRatings[selectedRestaurant._id] ?? 4}
+          onRate={(value) => handleRateRestaurant(selectedRestaurant._id, value)}
           onClose={() => setSelectedRestaurant(null)}
         />
       )}

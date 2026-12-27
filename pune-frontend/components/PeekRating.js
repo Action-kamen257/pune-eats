@@ -13,10 +13,18 @@ const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 const SHAPES = { star: StarIcon, heart: FavouriteIcon, bolt: FlashIcon };
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-const roundToStep = (val, step) => {
-  const decimals = step < 1 ? Math.max(1, String(step).split('.')[1]?.length || 1) : 0;
-  return Number((Math.round(val / step) * step).toFixed(decimals));
+const getStepDecimals = step => {
+  if (step >= 1) return 0;
+  const s = String(step).toLowerCase();
+  const [mantissa, expPart] = s.split('e');
+  const fracLen = mantissa.split('.')[1]?.length || 0;
+  const exp = expPart ? parseInt(expPart, 10) : 0;
+  return clamp(Math.max(0, fracLen - exp), 0, 20);
 };
+const roundToStep = (val, step, decimals) =>
+  Number((Math.round(val / step) * step).toFixed(decimals));
+const formatStepValue = (val, decimals) =>
+  decimals > 0 ? val.toFixed(decimals) : String(val);
 const reducedMotion = () =>
   typeof window !== 'undefined' &&
   !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -49,6 +57,7 @@ export default function PeekRating({
 }) {
   const [inner, setInner] = useState(defaultValue);
   const safeStep = step > 0 && step <= 1 ? step : 1;
+  const stepDecimals = getStepDecimals(safeStep);
   const isFractional = safeStep < 1;
   const value = clamp(Number(valueProp ?? inner) || 0, 0, count);
   const interactive = !readOnly && !disabled;
@@ -70,6 +79,10 @@ export default function PeekRating({
   });
 
   const paint = () => {
+    const row = rowRef.current;
+    if (row) {
+      st.current.rtl = getComputedStyle(row).direction === 'rtl';
+    }
     const { hover, settled, rtl } = st.current;
     const previewing = hover !== null && !settled;
     const shown = previewing ? hover : value;
@@ -98,14 +111,13 @@ export default function PeekRating({
     const tip = tipEl.current;
     if (!tip) return;
     if (previewing && showTip) {
-      const row = rowRef.current;
       const width = row ? row.clientWidth : size * count;
       const ratio = clamp(hover / count, 0.05, 0.95);
       const visualX = (rtl ? 1 - ratio : ratio) * width;
       const wasHidden = tip.dataset.show !== 'true';
       if (wasHidden) tip.style.transition = 'none';
       const labelText = labels[hoverIndex];
-      const formattedVal = isFractional ? hover.toFixed(1) : String(hover);
+      const formattedVal = formatStepValue(hover, stepDecimals);
       tip.textContent = labelText
         ? isFractional
           ? `${formattedVal} · ${labelText}`
@@ -150,7 +162,7 @@ export default function PeekRating({
       return clamp(Math.floor(ratio * count) + 1, 1, count);
     }
     const raw = ratio * count;
-    const snapped = roundToStep(raw, safeStep);
+    const snapped = roundToStep(raw, safeStep, stepDecimals);
     return clamp(snapped, safeStep, count);
   };
 
@@ -233,17 +245,17 @@ export default function PeekRating({
       case 'ArrowLeft': {
         const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
         const delta = (e.key === 'ArrowRight') !== rtl ? safeStep : -safeStep;
-        next = clamp(roundToStep(value + delta, safeStep), min, count);
+        next = clamp(roundToStep(value + delta, safeStep, stepDecimals), min, count);
         break;
       }
       case 'ArrowUp':
-        next = clamp(roundToStep(value + safeStep, safeStep), min, count);
+        next = clamp(roundToStep(value + safeStep, safeStep, stepDecimals), min, count);
         break;
       case 'ArrowDown':
-        next = clamp(roundToStep(value - safeStep, safeStep), min, count);
+        next = clamp(roundToStep(value - safeStep, safeStep, stepDecimals), min, count);
         break;
       case 'Home':
-        next = safeStep;
+        next = isFractional ? min : 1;
         break;
       case 'End':
         next = count;
@@ -268,6 +280,9 @@ export default function PeekRating({
     rootRef.current?.setAttribute('data-instant', 'true');
     st.current.hover = null;
     commit(next, false);
+    if (!isFractional) {
+      starEls.current[Math.max(next, 1) - 1]?.focus();
+    }
   };
 
   useEffect(() => {
@@ -305,11 +320,17 @@ export default function PeekRating({
       ref={rootRef}
       role={readOnly ? 'img' : isFractional ? 'slider' : 'radiogroup'}
       tabIndex={interactive && isFractional ? 0 : undefined}
-      aria-label={readOnly ? `${value} of ${count}` : ariaLabel}
-      aria-valuemin={!readOnly && isFractional ? (allowClear ? 0 : safeStep) : undefined}
+      aria-label={readOnly ? `${formatStepValue(value, stepDecimals)} of ${count}` : ariaLabel}
+      aria-valuemin={!readOnly && isFractional ? (allowClear || value === 0 ? 0 : safeStep) : undefined}
       aria-valuemax={!readOnly && isFractional ? count : undefined}
       aria-valuenow={!readOnly && isFractional ? value : undefined}
-      aria-valuetext={!readOnly && isFractional ? `${value.toFixed(1)} out of ${count}` : undefined}
+      aria-valuetext={
+        !readOnly && isFractional
+          ? value === 0
+            ? 'Unrated'
+            : `${formatStepValue(value, stepDecimals)} out of ${count}`
+          : undefined
+      }
       aria-disabled={disabled || undefined}
       className={`peek-rating${className ? ` ${className}` : ''}`}
       style={{

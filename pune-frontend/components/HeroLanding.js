@@ -199,75 +199,79 @@ export default function HeroLanding({ onBrowseAsGuest, onQuickFilter }) {
       </header>
 
       <main className={styles.hero}>
-        <button
-          ref={bowlRef}
-          type="button"
-          className={`${styles.bowlWrap} ${bowlBurst ? styles.bowlBurst : ""}`}
-          onPointerMove={handleBowlPointerMove}
-          onPointerLeave={handleBowlPointerLeave}
-          onClick={handleBowlClick}
-          aria-label="Surprise me with a random Pune cuisine"
-        >
-          <span className={styles.bowlRing} aria-hidden="true" />
-          <span className={styles.bowlRipple} aria-hidden="true" />
-          <img
-            src="/ramen-hero.webp"
-            alt="Pune Eats ramen emblem"
-            width={156}
-            height={156}
-            fetchPriority="high"
-            decoding="sync"
-            className={styles.bowlImg}
-          />
-          <span className={styles.bowlTip} aria-live="polite">
-            {cravingHint || "Click for a surprise"}
-          </span>
-        </button>
-
-        <h1 className={styles.title}>
-          Find your next great
-          <br />
-          meal in <span className={styles.accentWord}>Pune</span>.
-        </h1>
-
-        <p className={styles.subtitle}>
-          Filter 4,698 restaurants by locality, cuisine, and budget—then heart
-          favorites into your personal Eatlist with your own ratings.
-        </p>
-
-        <div className={styles.ctas}>
-          <Link href="/login" className={styles.ctaMain}>
-            <span>Sign in to explore</span>
-            <ArrowRight size={17} weight="bold" aria-hidden="true" />
-          </Link>
-          <Link href="/register" className={styles.ctaSec}>
-            Create free account
-          </Link>
-        </div>
-
-        {onBrowseAsGuest && (
+        <section className={styles.heroSplit} aria-label="Welcome to Pune Eats">
           <button
+            ref={bowlRef}
             type="button"
-            onClick={onBrowseAsGuest}
-            className={styles.guestLink}
+            className={`${styles.bowlWrap} ${bowlBurst ? styles.bowlBurst : ""}`}
+            onPointerMove={handleBowlPointerMove}
+            onPointerLeave={handleBowlPointerLeave}
+            onClick={handleBowlClick}
+            aria-label="Surprise me with a random Pune cuisine"
           >
-            Or continue as guest
+            <span className={styles.bowlRing} aria-hidden="true" />
+            <span className={styles.bowlRipple} aria-hidden="true" />
+            <img
+              src="/ramen-hero.webp"
+              alt="Pune Eats ramen emblem"
+              width={196}
+              height={196}
+              fetchPriority="high"
+              decoding="sync"
+              className={styles.bowlImg}
+            />
+            <span className={styles.bowlTip} aria-live="polite">
+              {cravingHint || "Click for a surprise"}
+            </span>
           </button>
-        )}
 
-        <div className={styles.metaStrip} aria-label="Directory highlights">
-          <span>
-            <strong>4,698</strong> Restaurants
-          </span>
-          <span className={styles.sep} aria-hidden="true" />
-          <span>
-            <strong>85+</strong> Pune Localities
-          </span>
-          <span className={styles.sep} aria-hidden="true" />
-          <span>
-            <strong>My Eatlist</strong> Favorites &amp; Ratings
-          </span>
-        </div>
+          <div className={styles.heroCopy}>
+            <h1 className={styles.title}>
+              Find your next great
+              <br />
+              meal in <em className={styles.accentWord}>Pune</em>.
+            </h1>
+
+            <p className={styles.subtitle}>
+              Filter 4,698 restaurants by locality, cuisine, and budget—then heart
+              favorites into your personal Eatlist with your own ratings.
+            </p>
+
+            <div className={styles.ctas}>
+              <Link href="/login" className={styles.ctaMain}>
+                <span>Sign in to explore</span>
+                <ArrowRight size={17} weight="bold" aria-hidden="true" />
+              </Link>
+              <Link href="/register" className={styles.ctaSec}>
+                Create free account
+              </Link>
+            </div>
+
+            {onBrowseAsGuest && (
+              <button
+                type="button"
+                onClick={onBrowseAsGuest}
+                className={styles.guestLink}
+              >
+                Or continue as guest
+              </button>
+            )}
+
+            <div className={styles.metaStrip} aria-label="Directory highlights">
+              <span>
+                <strong>4,698</strong> Restaurants
+              </span>
+              <span className={styles.sep} aria-hidden="true" />
+              <span>
+                <strong>85+</strong> Pune Localities
+              </span>
+              <span className={styles.sep} aria-hidden="true" />
+              <span>
+                <strong>My Eatlist</strong> Favorites &amp; Ratings
+              </span>
+            </div>
+          </div>
+        </section>
 
         <section
           className={styles.previewWrap}

@@ -105,12 +105,29 @@
 }
 
 .bowlWrap {
+  --rx: 0deg;
+  --ry: 0deg;
+  --tx: 0px;
+  --ty: 0px;
   position: relative;
-  width: 176px;
-  height: 176px;
+  width: 184px;
+  height: 184px;
+  padding: 0;
+  border: none;
+  background: transparent;
   display: grid;
   place-items: center;
-  margin-bottom: 24px;
+  margin-bottom: 28px;
+  cursor: pointer;
+  perspective: 640px;
+  outline: none;
+}
+
+.bowlWrap:focus-visible .bowlRing {
+  border-color: var(--accent-hover);
+  box-shadow:
+    0 0 0 2px var(--accent-hover),
+    0 20px 44px rgba(0, 0, 0, 0.45);
 }
 
 .bowlRing {
@@ -122,8 +139,33 @@
     var(--accent-soft) 0%,
     transparent 72%
   );
-  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
   box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42);
+  transition:
+    transform 240ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 220ms var(--ease),
+    box-shadow 260ms var(--ease);
+}
+
+.bowlWrap:hover .bowlRing {
+  transform: scale(1.06);
+  border-color: color-mix(in srgb, var(--accent-hover) 68%, transparent);
+  box-shadow:
+    0 24px 52px rgba(0, 0, 0, 0.52),
+    0 0 36px color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+.bowlRipple {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent-hover);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bowlBurst .bowlRipple {
+  animation: bowlRippleOut 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .bowlImg {
@@ -134,7 +176,76 @@
   display: block;
   image-rendering: -webkit-optimize-contrast;
   backface-visibility: hidden;
+  transform: translate3d(var(--tx), var(--ty), 0) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
   animation: bowlFloat 4.8s ease-in-out infinite;
+}
+
+.bowlWrap:hover .bowlImg {
+  animation-play-state: paused;
+  transform: translate3d(var(--tx), var(--ty), 0) rotateX(var(--rx)) rotateY(var(--ry)) scale(1.08);
+}
+
+.bowlWrap:active .bowlImg {
+  transform: translate3d(var(--tx), var(--ty), 0) rotateX(var(--rx)) rotateY(var(--ry)) scale(0.95);
+}
+
+.bowlBurst .bowlImg {
+  animation: bowlPop 360ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.bowlTip {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: var(--shadow-sm);
+  transition:
+    opacity 180ms var(--ease),
+    transform 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 180ms var(--ease);
+}
+
+.bowlWrap:hover .bowlTip,
+.bowlWrap:focus-visible .bowlTip,
+.bowlBurst .bowlTip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  border-color: color-mix(in srgb, var(--accent-hover) 55%, transparent);
+}
+
+@keyframes bowlPop {
+  0% {
+    transform: scale(0.94) rotate(-6deg);
+  }
+  45% {
+    transform: scale(1.14) rotate(5deg);
+  }
+  100% {
+    transform: scale(1.04) rotate(0deg);
+  }
+}
+
+@keyframes bowlRippleOut {
+  0% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.38);
+  }
 }
 
 @keyframes bowlFloat {

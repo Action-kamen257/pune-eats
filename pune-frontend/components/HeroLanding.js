@@ -1,10 +1,21 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CaretLeft, CaretRight, Star } from "@phosphor-icons/react";
 import SiteFooter from "./SiteFooter";
 import styles from "./HeroLanding.module.css";
+
+const SURPRISE_CRAVINGS = [
+  "Biryani",
+  "North Indian",
+  "Cafe",
+  "South Indian",
+  "Chinese",
+  "Desserts",
+  "Pizza",
+  "Maharashtrian",
+];
 
 const PREVIEW_CARDS = [
   {
@@ -67,8 +78,50 @@ const PREVIEW_CARDS = [
 
 export default function HeroLanding({ onBrowseAsGuest, onQuickFilter }) {
   const trackRef = useRef(null);
+  const bowlRef = useRef(null);
   const pausedRef = useRef(false);
   const manualUntilRef = useRef(0);
+  const [bowlBurst, setBowlBurst] = useState(false);
+  const [cravingHint, setCravingHint] = useState("");
+
+  const handleBowlPointerMove = (e) => {
+    const el = bowlRef.current;
+    if (!el) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    const rect = el.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    el.style.setProperty("--rx", `${(-ny * 12).toFixed(2)}deg`);
+    el.style.setProperty("--ry", `${(nx * 12).toFixed(2)}deg`);
+    el.style.setProperty("--tx", `${(nx * 7).toFixed(2)}px`);
+    el.style.setProperty("--ty", `${(ny * 7).toFixed(2)}px`);
+  };
+
+  const handleBowlPointerLeave = () => {
+    const el = bowlRef.current;
+    if (!el) return;
+    el.style.setProperty("--rx", "0deg");
+    el.style.setProperty("--ry", "0deg");
+    el.style.setProperty("--tx", "0px");
+    el.style.setProperty("--ty", "0px");
+  };
+
+  const handleBowlClick = () => {
+    const pick =
+      SURPRISE_CRAVINGS[Math.floor(Math.random() * SURPRISE_CRAVINGS.length)];
+    setBowlBurst(true);
+    setCravingHint(`Serving ${pick}...`);
+    setTimeout(() => {
+      setBowlBurst(false);
+      onQuickFilter?.({ type: "search", value: pick });
+    }, 360);
+  };
 
   useEffect(() => {
     const el = trackRef.current;
@@ -146,8 +199,17 @@ export default function HeroLanding({ onBrowseAsGuest, onQuickFilter }) {
       </header>
 
       <main className={styles.hero}>
-        <div className={styles.bowlWrap}>
-          <div className={styles.bowlRing} aria-hidden="true" />
+        <button
+          ref={bowlRef}
+          type="button"
+          className={`${styles.bowlWrap} ${bowlBurst ? styles.bowlBurst : ""}`}
+          onPointerMove={handleBowlPointerMove}
+          onPointerLeave={handleBowlPointerLeave}
+          onClick={handleBowlClick}
+          aria-label="Surprise me with a random Pune cuisine"
+        >
+          <span className={styles.bowlRing} aria-hidden="true" />
+          <span className={styles.bowlRipple} aria-hidden="true" />
           <img
             src="/ramen-hero.webp"
             alt="Pune Eats ramen emblem"
@@ -157,7 +219,10 @@ export default function HeroLanding({ onBrowseAsGuest, onQuickFilter }) {
             decoding="sync"
             className={styles.bowlImg}
           />
-        </div>
+          <span className={styles.bowlTip} aria-live="polite">
+            {cravingHint || "Click for a surprise"}
+          </span>
+        </button>
 
         <h1 className={styles.title}>
           Find your next great

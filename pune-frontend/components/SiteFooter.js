@@ -16,15 +16,6 @@ const FOOD_TILES = [
       "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=400&h=280&q=80&fm=webp",
   },
   {
-    id: "south-indian",
-    label: "South Indian",
-    query: "South Indian",
-    depth: 10,
-    slotClass: "t4",
-    photo:
-      "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=400&h=280&q=80&fm=webp",
-  },
-  {
     id: "cafes",
     label: "Cafes",
     query: "Cafe",
@@ -61,6 +52,15 @@ const FOOD_TILES = [
       "https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=400&h=280&q=80&fm=webp",
   },
 ];
+
+const SOUTH_INDIAN_TILE = {
+  id: "south-indian",
+  label: "South Indian",
+  query: "South Indian",
+  depth: 10,
+  photo:
+    "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=400&h=280&q=80&fm=webp",
+};
 
 const LOCALITIES = [
   "Koregaon Park",
@@ -289,6 +289,33 @@ export default function SiteFooter({ user, onQuickFilter, onLogout }) {
                 </a>
               </li>
             </ul>
+
+            <button
+              type="button"
+              className={`${styles.foodTile} ${styles.inlineTile}`}
+              style={{ "--depth": `${SOUTH_INDIAN_TILE.depth}px` }}
+              onClick={() =>
+                triggerFilter({ type: "search", value: SOUTH_INDIAN_TILE.query })
+              }
+              aria-label={`Filter restaurants by ${SOUTH_INDIAN_TILE.label}`}
+            >
+              <img
+                src={SOUTH_INDIAN_TILE.photo}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className={styles.tileImg}
+              />
+              <span className={styles.tileTag}>
+                <span className={styles.tagDefault}>
+                  {SOUTH_INDIAN_TILE.label}
+                </span>
+                <span className={styles.tagHover}>
+                  {SOUTH_INDIAN_TILE.label} · Filter{" "}
+                  <ArrowRight size={11} weight="bold" />
+                </span>
+              </span>
+            </button>
           </div>
 
           <div className={styles.spacerCol} aria-hidden="true" />

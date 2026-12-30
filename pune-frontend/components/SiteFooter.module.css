@@ -36,9 +36,9 @@
   padding: 0;
   border-radius: 16px;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--text-primary) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text-primary) 16%, transparent);
   background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
   cursor: pointer;
   pointer-events: auto;
   transform: translate3d(
@@ -77,7 +77,7 @@
   height: 100%;
   object-fit: cover;
   display: block;
-  filter: saturate(0.96) brightness(0.72);
+  filter: saturate(1.02) brightness(0.84);
   transition: filter 260ms var(--ease), transform 420ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -130,29 +130,32 @@
   display: inline-flex;
 }
 
-/* Tile placement — kept cleanly in the right showcase zone + subtle bottom-left accent */
+/* Tile placement — art-directed organic scatter with balanced breathing room */
 .t1 {
-  --rot: 5deg;
-  width: 168px;
-  height: 116px;
-  right: 48px;
-  top: 34px;
+  --rot: 6deg;
+  width: 170px;
+  height: 112px;
+  right: 34px;
+  top: 40px;
+  z-index: 2;
 }
 
 .t2 {
-  --rot: -4deg;
-  width: 190px;
-  height: 130px;
-  right: 196px;
-  top: 168px;
+  --rot: -3.5deg;
+  width: 184px;
+  height: 120px;
+  right: 164px;
+  top: 130px;
+  z-index: 4;
 }
 
 .t3 {
-  --rot: -5deg;
+  --rot: -5.5deg;
   width: 162px;
-  height: 110px;
-  right: 44px;
+  height: 106px;
+  right: 38px;
   bottom: 94px;
+  z-index: 3;
 }
 
 .inlineTile {
@@ -166,21 +169,23 @@
 }
 
 .t5 {
-  --rot: -3deg;
-  width: 142px;
-  height: 96px;
-  right: 244px;
-  top: 30px;
-  opacity: 0.88;
+  --rot: -6deg;
+  width: 148px;
+  height: 98px;
+  right: 266px;
+  top: 22px;
+  z-index: 2;
+  opacity: 0.94;
 }
 
 .t6 {
-  --rot: 4deg;
-  width: 154px;
-  height: 104px;
-  right: 264px;
-  bottom: 90px;
-  opacity: 0.92;
+  --rot: 5deg;
+  width: 152px;
+  height: 100px;
+  right: 304px;
+  bottom: 88px;
+  z-index: 3;
+  opacity: 0.95;
 }
 
 .textScrim {

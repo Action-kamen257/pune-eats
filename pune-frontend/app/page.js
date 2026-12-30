@@ -661,7 +661,12 @@ export default function Home() {
           </div>
 
           <div className={styles.searchColumn}>
-            <div className={styles.searchContainer}>
+            <div
+              className={`${styles.searchContainer} ${
+                search ? styles.searchContainerExpanded : ""
+              }`}
+              onClick={() => searchInputRef.current?.focus()}
+            >
               <span className={styles.searchIcon} aria-hidden="true">
                 <MagnifyingGlass size={18} weight="bold" />
               </span>
@@ -673,6 +678,11 @@ export default function Home() {
                 aria-label="Search restaurants by name, cuisine, or locality"
                 value={search}
                 onChange={(e) => handleFilterChange(setSearch, e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    e.currentTarget.blur();
+                  }
+                }}
               />
               {search ? (
                 <button

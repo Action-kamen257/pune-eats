@@ -218,13 +218,13 @@
 
 .heroSplit {
   width: 100%;
-  max-width: 960px;
+  max-width: 980px;
   margin: 12px auto 48px;
   display: grid;
-  grid-template-columns: 236px minmax(0, 580px);
+  grid-template-columns: 236px minmax(0, 640px);
   justify-content: center;
   align-items: center;
-  gap: clamp(32px, 5vw, 64px);
+  gap: clamp(32px, 4.5vw, 56px);
 }
 
 .heroCopy {
@@ -396,12 +396,12 @@
 
 .title {
   font-family: var(--font-display);
-  font-size: clamp(2.5rem, 4.9vw, 3.85rem);
+  font-size: clamp(2.3rem, 4.3vw, 3.65rem);
   font-weight: 700;
   font-variation-settings: "SOFT" 45, "WONK" 1;
   letter-spacing: -0.028em;
-  line-height: 1.05;
-  max-width: 16ch;
+  line-height: 1.06;
+  max-width: none;
   color: var(--text-primary);
   text-shadow: var(--hero-text-shadow);
   margin-bottom: 16px;

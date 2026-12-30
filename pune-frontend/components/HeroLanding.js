@@ -292,25 +292,27 @@ export default function HeroLanding({ onBrowseAsGuest, onQuickFilter }) {
               favorites into your personal Eatlist with your own ratings.
             </p>
 
-            <div className={styles.ctas}>
-              <Link href="/login" className={styles.ctaMain}>
-                <span>Sign in to explore</span>
-                <ArrowRight size={17} weight="bold" aria-hidden="true" />
-              </Link>
-              <Link href="/register" className={styles.ctaSec}>
-                Create free account
-              </Link>
-            </div>
+            <div className={styles.ctaBlock}>
+              <div className={styles.ctas}>
+                <Link href="/login" className={styles.ctaMain}>
+                  <span>Sign in to explore</span>
+                  <ArrowRight size={17} weight="bold" aria-hidden="true" />
+                </Link>
+                <Link href="/register" className={styles.ctaSec}>
+                  Create free account
+                </Link>
+              </div>
 
-            {onBrowseAsGuest && (
-              <button
-                type="button"
-                onClick={onBrowseAsGuest}
-                className={styles.guestLink}
-              >
-                Or continue as guest
-              </button>
-            )}
+              {onBrowseAsGuest && (
+                <button
+                  type="button"
+                  onClick={onBrowseAsGuest}
+                  className={styles.guestLink}
+                >
+                  Or continue as guest
+                </button>
+              )}
+            </div>
 
             <div className={styles.metaStrip} aria-label="Directory highlights">
               <div className={styles.statItem}>

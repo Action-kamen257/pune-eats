@@ -36,15 +36,11 @@
   white-space: nowrap;
 }
 
-.logoMark {
+.logoIcon {
   width: 30px;
   height: 30px;
-  border-radius: var(--radius-control);
-  background: var(--accent);
-  color: var(--accent-foreground);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  object-fit: contain;
+  display: block;
   flex-shrink: 0;
 }
 

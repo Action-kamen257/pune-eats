@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
-  ForkKnife,
   MagnifyingGlass,
   SlidersHorizontal,
   SignOut,
@@ -389,9 +388,13 @@ export default function Home() {
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <Link href="/" className={styles.logo}>
-            <span className={styles.logoMark} aria-hidden="true">
-              <ForkKnife size={16} weight="bold" />
-            </span>
+            <img
+              src="/ramen-hero.webp"
+              alt=""
+              width={30}
+              height={30}
+              className={styles.logoIcon}
+            />
             <span>Pune Eats</span>
           </Link>
 

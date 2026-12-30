@@ -187,10 +187,6 @@ export default function SiteFooter({
                 <span className={styles.chipLabel}>Saved</span>
               </div>
             </div>
-            <div className={styles.interactiveHint}>
-              <span className={styles.pulseDot} aria-hidden="true" />
-              <span>Click any floating dish to filter</span>
-            </div>
           </div>
 
           <div className={styles.navCol}>

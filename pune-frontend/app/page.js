@@ -16,12 +16,15 @@ import {
 import styles from "./page.module.css";
 import RestaurantCard from "../components/RestaurantCard";
 import RestaurantModal from "../components/RestaurantModal";
+import HeroLanding from "../components/HeroLanding";
 import { supabase } from "../lib/supabase";
 
 const SKELETON_COUNT = 12;
 
 export default function Home() {
   const [user, setUser] = useState(null);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [guestMode, setGuestMode] = useState(false);
 
   const [restaurants, setRestaurants] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -38,18 +41,22 @@ export default function Home() {
 
   useEffect(() => {
     const loadUser = async () => {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      if (session?.user) {
-        setUser({
-          id: session.user.id,
-          name:
-            session.user.user_metadata?.name ||
-            session.user.email?.split("@")[0] ||
-            "User",
-          email: session.user.email,
-        });
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        if (session?.user) {
+          setUser({
+            id: session.user.id,
+            name:
+              session.user.user_metadata?.name ||
+              session.user.email?.split("@")[0] ||
+              "User",
+            email: session.user.email,
+          });
+        }
+      } finally {
+        setAuthChecked(true);
       }
     };
 
@@ -70,6 +77,7 @@ export default function Home() {
       } else {
         setUser(null);
       }
+      setAuthChecked(true);
     });
 
     return () => subscription.unsubscribe();
@@ -113,6 +121,8 @@ export default function Home() {
   }, [user?.id]);
 
   useEffect(() => {
+    if (!authChecked || (!user && !guestMode)) return;
+
     const fetchRestaurants = async () => {
       setLoading(true);
       try {
@@ -187,7 +197,7 @@ export default function Home() {
     }, 250);
 
     return () => clearTimeout(delayDebounceFn);
-  }, [search, minRating, maxCost, sort, page]);
+  }, [authChecked, user, guestMode, search, minRating, maxCost, sort, page]);
 
   const handleFilterChange = (setter, value) => {
     setter(value);
@@ -197,6 +207,7 @@ export default function Home() {
   const handleLogout = async () => {
     await supabase.auth.signOut();
     setUser(null);
+    setGuestMode(false);
   };
 
   const handleClearFilters = () => {
@@ -308,6 +319,14 @@ export default function Home() {
     }
     return pageNumbers;
   };
+
+  if (!authChecked) {
+    return <div className={styles.container} aria-busy="true" />;
+  }
+
+  if (!user && !guestMode) {
+    return <HeroLanding onBrowseAsGuest={() => setGuestMode(true)} />;
+  }
 
   return (
     <div className={styles.container}>

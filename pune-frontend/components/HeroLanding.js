@@ -35,7 +35,7 @@ export default function HeroLanding({ onBrowseAsGuest }) {
         <div className={styles.navInner}>
           <Link href="/" className={styles.brand}>
             <img
-              src="/icon.png"
+              src="/ramen-hero.webp"
               alt=""
               width={28}
               height={28}
@@ -59,10 +59,12 @@ export default function HeroLanding({ onBrowseAsGuest }) {
         <div className={styles.bowlWrap}>
           <div className={styles.bowlRing} aria-hidden="true" />
           <img
-            src="/icon.png"
+            src="/ramen-hero.webp"
             alt="Pune Eats ramen emblem"
-            width={148}
-            height={148}
+            width={156}
+            height={156}
+            fetchPriority="high"
+            decoding="sync"
             className={styles.bowlImg}
           />
         </div>

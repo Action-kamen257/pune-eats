@@ -1,14 +1,136 @@
 .page {
+  --mx: 36%;
+  --my: 24%;
+  position: relative;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
   background-color: var(--bg);
-  background-image:
-    radial-gradient(680px 440px at 30% 26%, var(--accent-soft), transparent 72%),
-    radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 0);
-  background-size: 100% 100%, 28px 28px;
   color: var(--text-primary);
   overflow-x: hidden;
+  isolation: isolate;
+}
+
+.bgStage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.dotGrid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 1px 1px, var(--dot-color) 1.1px, transparent 0);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 88% 76% at 50% 34%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 88% 76% at 50% 34%, #000 35%, transparent 100%);
+}
+
+.aura {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(78px);
+  will-change: transform;
+}
+
+.auraOne {
+  width: 620px;
+  height: 460px;
+  left: 6%;
+  top: 4%;
+  background: radial-gradient(circle, var(--aura-1) 0%, transparent 72%);
+  animation: auraDriftOne 18s ease-in-out infinite alternate;
+}
+
+.auraTwo {
+  width: 560px;
+  height: 420px;
+  right: 4%;
+  top: 12%;
+  background: radial-gradient(circle, var(--aura-2) 0%, transparent 72%);
+  animation: auraDriftTwo 22s ease-in-out infinite alternate;
+}
+
+.auraThree {
+  width: 680px;
+  height: 360px;
+  left: 28%;
+  top: 46%;
+  background: radial-gradient(circle, var(--aura-3) 0%, transparent 74%);
+  animation: auraDriftThree 25s ease-in-out infinite alternate;
+}
+
+.cursorGlow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    460px circle at var(--mx) var(--my),
+    var(--cursor-glow) 0%,
+    transparent 68%
+  );
+  transition: opacity 300ms var(--ease);
+}
+
+.motes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.mote {
+  position: absolute;
+  bottom: -16px;
+  border-radius: 50%;
+  background: var(--mote-color);
+  box-shadow: 0 0 10px var(--mote-color);
+  opacity: 0;
+  animation: moteRise 14s linear infinite;
+}
+
+@keyframes auraDriftOne {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(54px, 34px, 0) scale(1.12);
+  }
+}
+
+@keyframes auraDriftTwo {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1.04);
+  }
+  100% {
+    transform: translate3d(-48px, 42px, 0) scale(0.94);
+  }
+}
+
+@keyframes auraDriftThree {
+  0% {
+    transform: translate3d(-24px, 16px, 0) scale(0.96);
+  }
+  100% {
+    transform: translate3d(38px, -28px, 0) scale(1.08);
+  }
+}
+
+@keyframes moteRise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.6);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.7;
+  }
+  75% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate3d(22px, -78vh, 0) scale(1.1);
+    opacity: 0;
+  }
 }
 
 .nav {
@@ -141,6 +263,8 @@
 }
 
 .hero {
+  position: relative;
+  z-index: 1;
   flex: 1;
   width: 100%;
   max-width: 1160px;
@@ -676,11 +800,6 @@
 }
 
 @media (max-width: 860px) {
-  .page {
-    background-image:
-      radial-gradient(640px 420px at 50% 24%, var(--accent-soft), transparent 72%),
-      radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 0);
-  }
   .heroSplit {
     grid-template-columns: 1fr;
     justify-items: center;
@@ -738,7 +857,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bowlImg {
+  .bowlImg,
+  .aura,
+  .mote {
     animation: none;
+  }
+  .mote {
+    display: none;
   }
 }

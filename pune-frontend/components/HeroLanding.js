@@ -4,7 +4,19 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CaretLeft, CaretRight, Star } from "@phosphor-icons/react";
 import SiteFooter from "./SiteFooter";
+import ThemeToggle from "./ThemeToggle";
 import styles from "./HeroLanding.module.css";
+
+const AMBIENT_MOTES = [
+  { left: "12%", size: 4, dur: "11s", delay: "0s" },
+  { left: "24%", size: 3, dur: "14s", delay: "-3s" },
+  { left: "37%", size: 5, dur: "13s", delay: "-6s" },
+  { left: "52%", size: 3, dur: "15s", delay: "-2s" },
+  { left: "66%", size: 4, dur: "12s", delay: "-8s" },
+  { left: "78%", size: 3, dur: "16s", delay: "-4s" },
+  { left: "88%", size: 4, dur: "13s", delay: "-10s" },
+  { left: "44%", size: 3, dur: "17s", delay: "-9s" },
+];
 
 const SURPRISE_CRAVINGS = [
   "Biryani",
@@ -77,12 +89,21 @@ const PREVIEW_CARDS = [
 ];
 
 export default function HeroLanding({ onBrowseAsGuest, onQuickFilter }) {
+  const pageRef = useRef(null);
   const trackRef = useRef(null);
   const bowlRef = useRef(null);
   const pausedRef = useRef(false);
   const manualUntilRef = useRef(0);
   const [bowlBurst, setBowlBurst] = useState(false);
   const [cravingHint, setCravingHint] = useState("");
+
+  const handlePagePointerMove = (e) => {
+    const el = pageRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty("--mx", `${(e.clientX - rect.left).toFixed(0)}px`);
+    el.style.setProperty("--my", `${(e.clientY - rect.top).toFixed(0)}px`);
+  };
 
   const handleBowlPointerMove = (e) => {
     const el = bowlRef.current;
@@ -173,7 +194,34 @@ export default function HeroLanding({ onBrowseAsGuest, onQuickFilter }) {
 
   const loopCards = [...PREVIEW_CARDS, ...PREVIEW_CARDS];
   return (
-    <div className={styles.page}>
+    <div
+      ref={pageRef}
+      className={styles.page}
+      onPointerMove={handlePagePointerMove}
+    >
+      <div className={styles.bgStage} aria-hidden="true">
+        <span className={styles.dotGrid} />
+        <span className={`${styles.aura} ${styles.auraOne}`} />
+        <span className={`${styles.aura} ${styles.auraTwo}`} />
+        <span className={`${styles.aura} ${styles.auraThree}`} />
+        <span className={styles.cursorGlow} />
+        <div className={styles.motes}>
+          {AMBIENT_MOTES.map((m, idx) => (
+            <span
+              key={idx}
+              className={styles.mote}
+              style={{
+                left: m.left,
+                width: `${m.size}px`,
+                height: `${m.size}px`,
+                animationDuration: m.dur,
+                animationDelay: m.delay,
+              }}
+            />
+          ))}
+        </div>
+      </div>
+
       <header className={styles.nav}>
         <div className={styles.navInner}>
           <Link href="/" className={styles.brand}>
@@ -188,6 +236,7 @@ export default function HeroLanding({ onBrowseAsGuest, onQuickFilter }) {
           </Link>
 
           <div className={styles.navActions}>
+            <ThemeToggle />
             <Link href="/login" className={styles.btnGhost}>
               Sign in
             </Link>
@@ -267,7 +316,7 @@ export default function HeroLanding({ onBrowseAsGuest, onQuickFilter }) {
               </span>
               <span className={styles.sep} aria-hidden="true" />
               <span>
-                <strong>My Eatlist</strong> Favorites &amp; Ratings
+                <strong>My Eatlist</strong> · Favorites &amp; Ratings
               </span>
             </div>
           </div>

@@ -20,6 +20,7 @@ import RestaurantCard from "../components/RestaurantCard";
 import RestaurantModal from "../components/RestaurantModal";
 import HeroLanding from "../components/HeroLanding";
 import SiteFooter from "../components/SiteFooter";
+import ThemeToggle from "../components/ThemeToggle";
 import { supabase } from "../lib/supabase";
 
 const SKELETON_COUNT = 12;
@@ -496,6 +497,7 @@ export default function Home() {
           </Link>
 
           <div className={styles.authInfo}>
+            <ThemeToggle />
             {user ? (
               <>
                 <button

@@ -1,8 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
+  ArrowLeft,
+  Heart,
   MagnifyingGlass,
   SlidersHorizontal,
   SignOut,
@@ -21,10 +24,25 @@ import { supabase } from "../lib/supabase";
 
 const SKELETON_COUNT = 12;
 
+const normalizeRestaurant = (r) => ({
+  _id: r.id,
+  name: r.name,
+  locality: r.locality,
+  rating: r.rating,
+  votes: r.votes,
+  cuisines: r.cuisines,
+  costForTwo: r.cost_for_two,
+  phone: r.phone,
+  webLink: r.web_link,
+  photos: r.photos || [],
+});
+
 export default function Home() {
+  const router = useRouter();
   const [user, setUser] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [guestMode, setGuestMode] = useState(false);
+  const [activeView, setActiveView] = useState("all");
 
   const [restaurants, setRestaurants] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -33,6 +51,9 @@ export default function Home() {
   const [pages, setPages] = useState(1);
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
   const [userRatings, setUserRatings] = useState({});
+  const [eatlistIds, setEatlistIds] = useState({});
+  const [eatlistItems, setEatlistItems] = useState([]);
+  const [eatlistLoading, setEatlistLoading] = useState(false);
 
   const [search, setSearch] = useState("");
   const [minRating, setMinRating] = useState("");
@@ -120,6 +141,52 @@ export default function Home() {
     };
   }, [user?.id]);
 
+  // Load user's saved Eatlist (hearted restaurants) when signed in
+  useEffect(() => {
+    let active = true;
+
+    const loadEatlist = async () => {
+      if (!user?.id) {
+        setEatlistIds({});
+        setEatlistItems([]);
+        setActiveView("all");
+        return;
+      }
+
+      setEatlistLoading(true);
+      try {
+        const { data, error } = await supabase
+          .from("eatlist")
+          .select(
+            "restaurant_id, created_at, restaurants(id, name, locality, rating, votes, cuisines, cost_for_two, phone, web_link, photos)"
+          )
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false });
+
+        if (!error && active) {
+          const idMap = {};
+          const items = [];
+          for (const row of data || []) {
+            idMap[row.restaurant_id] = true;
+            if (row.restaurants) {
+              items.push(normalizeRestaurant(row.restaurants));
+            }
+          }
+          setEatlistIds(idMap);
+          setEatlistItems(items);
+        }
+      } finally {
+        if (active) setEatlistLoading(false);
+      }
+    };
+
+    loadEatlist();
+
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
+
   useEffect(() => {
     if (!authChecked || (!user && !guestMode)) return;
 
@@ -173,18 +240,7 @@ export default function Home() {
         if (error) {
           console.error("Error fetching restaurants:", error);
         } else {
-          const normalized = (data || []).map((r) => ({
-            _id: r.id,
-            name: r.name,
-            locality: r.locality,
-            rating: r.rating,
-            votes: r.votes,
-            cuisines: r.cuisines,
-            costForTwo: r.cost_for_two,
-            phone: r.phone,
-            webLink: r.web_link,
-            photos: r.photos || [],
-          }));
+          const normalized = (data || []).map(normalizeRestaurant);
           const totalCount = count || 0;
           setRestaurants(normalized);
           setTotal(totalCount);
@@ -213,6 +269,46 @@ export default function Home() {
     await supabase.auth.signOut();
     setUser(null);
     setGuestMode(false);
+    setActiveView("all");
+  };
+
+  const handleToggleFavorite = async (restaurant) => {
+    if (!restaurant?._id) return;
+    if (!user?.id) {
+      router.push("/login");
+      return;
+    }
+
+    const id = restaurant._id;
+    const alreadySaved = Boolean(eatlistIds[id]);
+
+    if (alreadySaved) {
+      setEatlistIds((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
+      setEatlistItems((prev) => prev.filter((item) => item._id !== id));
+
+      const { error } = await supabase
+        .from("eatlist")
+        .delete()
+        .eq("user_id", user.id)
+        .eq("restaurant_id", id);
+      if (error) console.error("Error removing from eatlist:", error);
+    } else {
+      setEatlistIds((prev) => ({ ...prev, [id]: true }));
+      setEatlistItems((prev) => [
+        restaurant,
+        ...prev.filter((item) => item._id !== id),
+      ]);
+
+      const { error } = await supabase.from("eatlist").insert({
+        user_id: user.id,
+        restaurant_id: id,
+      });
+      if (error) console.error("Error adding to eatlist:", error);
+    }
   };
 
   const handleClearFilters = () => {
@@ -225,6 +321,7 @@ export default function Home() {
 
   const handleQuickFilter = (action) => {
     if (!user) setGuestMode(true);
+    setActiveView("all");
     setSelectedRestaurant(null);
     setPage(1);
 
@@ -401,6 +498,28 @@ export default function Home() {
           <div className={styles.authInfo}>
             {user ? (
               <>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveView((v) => (v === "eatlist" ? "all" : "eatlist"))
+                  }
+                  className={`${styles.btn} ${
+                    activeView === "eatlist"
+                      ? styles.eatlistBtnActive
+                      : styles.btnOutline
+                  }`}
+                  aria-pressed={activeView === "eatlist"}
+                >
+                  <Heart
+                    size={15}
+                    weight={activeView === "eatlist" ? "fill" : "bold"}
+                    aria-hidden="true"
+                  />
+                  <span>My Eatlist</span>
+                  <span className={styles.eatlistCount}>
+                    {eatlistItems.length}
+                  </span>
+                </button>
                 <span className={styles.welcomeUser}>
                   Signed in as <strong>{user.name}</strong>
                 </span>
@@ -427,7 +546,72 @@ export default function Home() {
         </div>
       </header>
 
-      <section className={styles.hero}>
+      {activeView === "eatlist" && user ? (
+        <main className={styles.eatlistMain}>
+          <div className={styles.eatlistHeader}>
+            <div>
+              <button
+                type="button"
+                className={styles.backAllBtn}
+                onClick={() => setActiveView("all")}
+              >
+                <ArrowLeft size={14} weight="bold" aria-hidden="true" />
+                Back to all restaurants
+              </button>
+              <h1 className={styles.heroTitle}>My Eatlist</h1>
+              <p className={styles.heroSubtitle}>
+                {eatlistItems.length === 0
+                  ? "Save your favorite Pune restaurants by tapping the heart icon."
+                  : `${eatlistItems.length} saved ${
+                      eatlistItems.length === 1 ? "restaurant" : "restaurants"
+                    } · tap any card to view or update your rating.`}
+              </p>
+            </div>
+          </div>
+
+          {eatlistLoading ? (
+            <div className={styles.grid} aria-busy="true" aria-label="Loading My Eatlist">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <div key={index} className={styles.skeletonCard}>
+                  <div className={`${styles.skeletonLine} ${styles.skeletonTitle}`} />
+                  <div className={`${styles.skeletonLine} ${styles.skeletonShort}`} />
+                  <div className={`${styles.skeletonLine} ${styles.skeletonFull}`} />
+                </div>
+              ))}
+            </div>
+          ) : eatlistItems.length === 0 ? (
+            <div className={styles.noResults}>
+              <h3>Your Eatlist is empty</h3>
+              <p>
+                Tap the heart on any restaurant card to save your favorite spots
+                and keep track of your personal ratings here.
+              </p>
+              <button
+                type="button"
+                onClick={() => setActiveView("all")}
+                className={`${styles.btn} ${styles.btnPrimary}`}
+              >
+                Explore restaurants
+              </button>
+            </div>
+          ) : (
+            <div className={styles.grid}>
+              {eatlistItems.map((restaurant) => (
+                <RestaurantCard
+                  key={restaurant._id}
+                  restaurant={restaurant}
+                  isFavorite={true}
+                  userRating={userRatings[restaurant._id]}
+                  onToggleFavorite={handleToggleFavorite}
+                  onClick={() => setSelectedRestaurant(restaurant)}
+                />
+              ))}
+            </div>
+          )}
+        </main>
+      ) : (
+        <>
+          <section className={styles.hero}>
         <div className={styles.heroInner}>
           <div className={styles.heroCopy}>
             <h1 className={styles.heroTitle}>Pune Dining Guide</h1>
@@ -594,6 +778,9 @@ export default function Home() {
                   <RestaurantCard
                     key={restaurant._id}
                     restaurant={restaurant}
+                    isFavorite={Boolean(eatlistIds[restaurant._id])}
+                    userRating={userRatings[restaurant._id]}
+                    onToggleFavorite={handleToggleFavorite}
                     onClick={() => setSelectedRestaurant(restaurant)}
                   />
                 ))}
@@ -655,11 +842,15 @@ export default function Home() {
           )}
         </main>
       </div>
+        </>
+      )}
 
       {selectedRestaurant && (
         <RestaurantModal
           restaurant={selectedRestaurant}
           userRating={userRatings[selectedRestaurant._id]}
+          isFavorite={Boolean(eatlistIds[selectedRestaurant._id])}
+          onToggleFavorite={handleToggleFavorite}
           onRate={(value) => handleRateRestaurant(selectedRestaurant._id, value)}
           onUndoRate={() => handleUndoRating(selectedRestaurant._id)}
           onClose={() => setSelectedRestaurant(null)}
@@ -669,6 +860,7 @@ export default function Home() {
       <SiteFooter
         user={user}
         onQuickFilter={handleQuickFilter}
+        onOpenEatlist={() => setActiveView("eatlist")}
         onLogout={handleLogout}
       />
     </div>

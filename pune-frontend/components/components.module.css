@@ -57,6 +57,48 @@
   pointer-events: none;
 }
 
+.heartBtn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(12, 14, 18, 0.62);
+  color: #f8fafc;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 3;
+  backdrop-filter: blur(6px);
+  transition:
+    background-color 0.16s var(--ease),
+    border-color 0.16s var(--ease),
+    color 0.16s var(--ease),
+    transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.heartBtn:hover {
+  background: rgba(12, 14, 18, 0.85);
+  transform: scale(1.08);
+}
+
+.heartBtn:active {
+  transform: scale(0.92);
+}
+
+.heartBtnActive {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: rgba(248, 113, 113, 0.72);
+  color: #f87171;
+}
+
+.heartBtnActive:hover {
+  background: rgba(239, 68, 68, 0.32);
+}
+
 .slideNav {
   position: absolute;
   top: 50%;
@@ -254,6 +296,20 @@
   color: var(--text-muted);
 }
 
+.userRatingPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 182, 39, 0.14);
+  border: 1px solid rgba(255, 182, 39, 0.32);
+  color: #ffb627;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
 /* Details Modal */
 .modalOverlay {
   position: fixed;
@@ -357,6 +413,49 @@
 
 .modalHeader {
   padding-right: 0;
+}
+
+.modalTitleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modalHeartBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.16s var(--ease),
+    border-color 0.16s var(--ease),
+    color 0.16s var(--ease),
+    transform 0.14s var(--ease);
+}
+
+.modalHeartBtn:hover {
+  border-color: #f87171;
+  color: #f87171;
+}
+
+.modalHeartBtn:active {
+  transform: scale(0.95);
+}
+
+.modalHeartBtnActive {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #f87171;
 }
 
 .modalTitle {

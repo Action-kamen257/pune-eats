@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   CaretLeft,
   CaretRight,
+  Heart,
   MapPin,
   Phone,
   Star,
@@ -18,6 +19,8 @@ import styles from "./components.module.css";
 export default function RestaurantModal({
   restaurant,
   userRating,
+  isFavorite = false,
+  onToggleFavorite,
   onRate,
   onUndoRate,
   onClose,
@@ -176,9 +179,34 @@ export default function RestaurantModal({
 
         <div className={styles.modalBody}>
           <div className={styles.modalHeader}>
-            <h2 id="restaurant-modal-title" className={styles.modalTitle}>
-              <GlyphRevealText text={name} baseDelay={30} stepDelay={45} />
-            </h2>
+            <div className={styles.modalTitleRow}>
+              <h2 id="restaurant-modal-title" className={styles.modalTitle}>
+                <GlyphRevealText text={name} baseDelay={30} stepDelay={45} />
+              </h2>
+              <button
+                type="button"
+                className={`${styles.modalHeartBtn} ${
+                  isFavorite ? styles.modalHeartBtnActive : ""
+                }`}
+                onClick={() => onToggleFavorite?.(restaurant)}
+                aria-pressed={isFavorite}
+                aria-label={
+                  isFavorite
+                    ? `Remove ${name} from My Eatlist`
+                    : `Add ${name} to My Eatlist`
+                }
+                title={
+                  isFavorite ? "Saved in My Eatlist" : "Add to My Eatlist"
+                }
+              >
+                <Heart
+                  size={17}
+                  weight={isFavorite ? "fill" : "bold"}
+                  aria-hidden="true"
+                />
+                <span>{isFavorite ? "Saved" : "Eatlist"}</span>
+              </button>
+            </div>
             <div className={styles.modalLocality}>
               <MapPin size={14} weight="regular" aria-hidden="true" />
               <GlyphRevealText

@@ -231,8 +231,8 @@ export default function HeroLanding({ onBrowseAsGuest, onQuickFilter }) {
         </h1>
 
         <p className={styles.subtitle}>
-          Filter 4,698 restaurants by locality, cuisine, and budget—then save
-          your own 0.1-star ratings and dining log.
+          Filter 4,698 restaurants by locality, cuisine, and budget—then heart
+          favorites into your personal Eatlist with your own ratings.
         </p>
 
         <div className={styles.ctas}>
@@ -265,7 +265,7 @@ export default function HeroLanding({ onBrowseAsGuest, onQuickFilter }) {
           </span>
           <span className={styles.sep} aria-hidden="true" />
           <span>
-            <strong>0.1★</strong> Precision Ratings
+            <strong>My Eatlist</strong> Favorites &amp; Ratings
           </span>
         </div>
 

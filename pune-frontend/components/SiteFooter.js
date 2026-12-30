@@ -71,7 +71,12 @@ const LOCALITIES = [
   "Kothrud",
 ];
 
-export default function SiteFooter({ user, onQuickFilter, onLogout }) {
+export default function SiteFooter({
+  user,
+  onQuickFilter,
+  onOpenEatlist,
+  onLogout,
+}) {
   const footerRef = useRef(null);
 
   const handlePointerMove = (e) => {
@@ -164,7 +169,7 @@ export default function SiteFooter({ user, onQuickFilter, onLogout }) {
             </div>
             <p className={styles.brandDesc}>
               Independent dining directory for Pune. Filter by locality,
-              cuisine, and budget—and track your own 0.1-star ratings.
+              cuisine, and budget—and save favorites to your personal Eatlist.
             </p>
             <div className={styles.statChips}>
               <span className={styles.chip}>
@@ -174,7 +179,7 @@ export default function SiteFooter({ user, onQuickFilter, onLogout }) {
                 <strong>85+</strong> Localities
               </span>
               <span className={styles.chip}>
-                <strong>0.1★</strong> Ratings
+                <strong>My Eatlist</strong> Saved Spots
               </span>
             </div>
             <div className={styles.interactiveHint}>
@@ -252,6 +257,20 @@ export default function SiteFooter({ user, onQuickFilter, onLogout }) {
                 <>
                   <li className={styles.signedInText}>
                     Signed in as <strong>{user.name}</strong>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      className={styles.footerBtn}
+                      onClick={() => {
+                        onOpenEatlist?.();
+                        if (typeof window !== "undefined") {
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }
+                      }}
+                    >
+                      My Eatlist
+                    </button>
                   </li>
                   <li>
                     <button

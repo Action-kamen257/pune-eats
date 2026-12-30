@@ -1,11 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CaretLeft, CaretRight, MapPin, Star } from "@phosphor-icons/react";
+import { CaretLeft, CaretRight, Heart, MapPin, Star } from "@phosphor-icons/react";
 import { getRestaurantPhotos } from "../lib/foodPhotos";
 import styles from "./components.module.css";
 
-export default function RestaurantCard({ restaurant, onClick }) {
+export default function RestaurantCard({
+  restaurant,
+  isFavorite = false,
+  userRating,
+  onToggleFavorite,
+  onClick,
+}) {
   const { name, locality, rating, votes, cuisines, costForTwo } = restaurant;
   const photos = useMemo(() => getRestaurantPhotos(restaurant, 4), [restaurant]);
 
@@ -53,6 +59,11 @@ export default function RestaurantCard({ restaurant, onClick }) {
     setSlideIndex(idx);
   };
 
+  const handleHeartClick = (e) => {
+    e.stopPropagation();
+    onToggleFavorite?.(restaurant);
+  };
+
   return (
     <article
       role="button"
@@ -79,6 +90,21 @@ export default function RestaurantCard({ restaurant, onClick }) {
         ))}
 
         <div className={styles.mediaScrim} aria-hidden="true" />
+
+        <button
+          type="button"
+          className={`${styles.heartBtn} ${isFavorite ? styles.heartBtnActive : ""}`}
+          onClick={handleHeartClick}
+          aria-pressed={isFavorite}
+          aria-label={
+            isFavorite
+              ? `Remove ${name} from My Eatlist`
+              : `Add ${name} to My Eatlist`
+          }
+          title={isFavorite ? "Remove from My Eatlist" : "Save to My Eatlist"}
+        >
+          <Heart size={16} weight={isFavorite ? "fill" : "bold"} aria-hidden="true" />
+        </button>
 
         {photos.length > 1 && (
           <>
@@ -145,9 +171,16 @@ export default function RestaurantCard({ restaurant, onClick }) {
             {costForTwo ? `₹${costForTwo.toLocaleString()}` : "N/A"}{" "}
             <span className={styles.costSuffix}>for two</span>
           </span>
-          <span className={styles.votes}>
-            {votes ? `${votes.toLocaleString()} votes` : "Unrated"}
-          </span>
+          {userRating !== undefined ? (
+            <span className={styles.userRatingPill}>
+              <Star size={11} weight="fill" aria-hidden="true" />
+              Your rating: {Number(userRating).toFixed(1)}
+            </span>
+          ) : (
+            <span className={styles.votes}>
+              {votes ? `${votes.toLocaleString()} votes` : "Unrated"}
+            </span>
+          )}
         </div>
       </div>
     </article>

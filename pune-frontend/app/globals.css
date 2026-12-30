@@ -30,10 +30,10 @@ html[data-theme="light"] {
 
   /* Ambient backdrop tokens (Light) */
   --hero-bg-image: url("/hero-bg-light.webp");
-  --hero-bg-position: center 40%;
-  --hero-scrim-top: rgba(246, 244, 240, 0.52);
+  --hero-bg-position: 56% 48%;
+  --hero-scrim-top: rgba(246, 244, 240, 0.56);
   --hero-scrim-center: rgba(246, 244, 240, 0.72);
-  --hero-scrim-edge: rgba(246, 244, 240, 0.24);
+  --hero-scrim-edge: rgba(246, 244, 240, 0.34);
   --hero-text-shadow: 0 2px 18px rgba(246, 244, 240, 0.85);
   --hero-meta-bg: rgba(255, 255, 255, 0.74);
   --aura-1: rgba(234, 88, 12, 0.14);
@@ -85,10 +85,10 @@ html[data-theme="light"] {
     --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.55);
 
     --hero-bg-image: url("/hero-bg-dark.webp");
-    --hero-bg-position: center 36%;
-    --hero-scrim-top: rgba(12, 14, 18, 0.44);
+    --hero-bg-position: 54% 46%;
+    --hero-scrim-top: rgba(12, 14, 18, 0.5);
     --hero-scrim-center: rgba(12, 14, 18, 0.68);
-    --hero-scrim-edge: rgba(12, 14, 18, 0.24);
+    --hero-scrim-edge: rgba(12, 14, 18, 0.34);
     --hero-text-shadow: 0 2px 24px rgba(0, 0, 0, 0.72);
     --hero-meta-bg: rgba(20, 23, 31, 0.72);
     --aura-1: rgba(234, 88, 12, 0.22);
@@ -128,10 +128,10 @@ html[data-theme="dark"] {
   --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.55);
 
   --hero-bg-image: url("/hero-bg-dark.webp");
-  --hero-bg-position: center 36%;
-  --hero-scrim-top: rgba(12, 14, 18, 0.44);
+  --hero-bg-position: 54% 46%;
+  --hero-scrim-top: rgba(12, 14, 18, 0.5);
   --hero-scrim-center: rgba(12, 14, 18, 0.68);
-  --hero-scrim-edge: rgba(12, 14, 18, 0.24);
+  --hero-scrim-edge: rgba(12, 14, 18, 0.34);
   --hero-text-shadow: 0 2px 24px rgba(0, 0, 0, 0.72);
   --hero-meta-bg: rgba(20, 23, 31, 0.72);
   --aura-1: rgba(234, 88, 12, 0.22);
@@ -179,12 +179,48 @@ body {
 }
 
 body {
+  position: relative;
+  isolation: isolate;
   background: var(--bg);
   color: var(--text-primary);
   font-family: var(--font-sans);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Static full-site ramen shop background (completely still, excluded by opaque SiteFooter) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image: var(--hero-bg-image);
+  background-size: cover;
+  background-position: var(--hero-bg-position, 56% 48%);
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(
+      ellipse 74% 64% at 50% 38%,
+      var(--hero-scrim-center) 0%,
+      var(--hero-scrim-edge) 76%,
+      transparent 100%
+    ),
+    linear-gradient(
+      180deg,
+      var(--hero-scrim-top) 0%,
+      color-mix(in srgb, var(--bg) 30%, transparent) 46%,
+      color-mix(in srgb, var(--bg) 56%, transparent) 100%
+    );
+  pointer-events: none;
 }
 
 a {

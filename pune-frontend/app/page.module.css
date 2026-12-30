@@ -10,7 +10,8 @@
   top: 0;
   z-index: var(--z-header);
   height: 64px;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
 }
 
@@ -229,7 +230,8 @@
 /* Compact Left-Aligned Editorial Header Band */
 .hero {
   border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  backdrop-filter: blur(10px);
 }
 
 .heroInner {
@@ -350,7 +352,8 @@
 
 /* Filter Rail */
 .sidebar {
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  backdrop-filter: blur(12px);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   padding: 20px;
@@ -603,7 +606,8 @@
 .noResults {
   text-align: center;
   padding: 56px 24px;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(12px);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   display: flex;

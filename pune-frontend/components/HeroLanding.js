@@ -313,17 +313,20 @@ export default function HeroLanding({ onBrowseAsGuest, onQuickFilter }) {
             )}
 
             <div className={styles.metaStrip} aria-label="Directory highlights">
-              <span>
-                <strong>4,698</strong> Restaurants
-              </span>
+              <div className={styles.statItem}>
+                <strong className={styles.statValue}>4,698</strong>
+                <span className={styles.statLabel}>Restaurants</span>
+              </div>
               <span className={styles.sep} aria-hidden="true" />
-              <span>
-                <strong>85+</strong> Pune Localities
-              </span>
+              <div className={styles.statItem}>
+                <strong className={styles.statValue}>85+</strong>
+                <span className={styles.statLabel}>Localities</span>
+              </div>
               <span className={styles.sep} aria-hidden="true" />
-              <span>
-                <strong>My Eatlist</strong> · Favorites &amp; Ratings
-              </span>
+              <div className={styles.statItem}>
+                <strong className={styles.statValue}>My Eatlist</strong>
+                <span className={styles.statLabel}>Favorites &amp; Ratings</span>
+              </div>
             </div>
           </div>
         </section>

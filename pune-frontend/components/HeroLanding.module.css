@@ -543,28 +543,41 @@
   align-items: center;
   justify-content: flex-start;
   flex-wrap: wrap;
-  gap: 10px 16px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: var(--hero-meta-bg);
-  border: 1px solid color-mix(in srgb, var(--border-strong) 75%, transparent);
-  backdrop-filter: blur(10px);
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  color: var(--text-secondary);
-  margin-bottom: 0;
+  gap: 14px 24px;
+  padding-top: 18px;
+  margin-top: 4px;
+  border-top: 1px solid color-mix(in srgb, var(--text-primary) 14%, transparent);
 }
 
-.metaStrip strong {
+.statItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.statValue {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   color: var(--text-primary);
-  font-weight: 600;
+  text-shadow: var(--hero-text-shadow);
+}
+
+.statLabel {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  text-shadow: var(--hero-text-shadow);
 }
 
 .sep {
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: var(--border-strong);
+  width: 1px;
+  height: 28px;
+  background: color-mix(in srgb, var(--text-primary) 16%, transparent);
 }
 
 .previewWrap {
@@ -750,6 +763,9 @@
   .ctas,
   .metaStrip {
     justify-content: center;
+  }
+  .statItem {
+    align-items: center;
   }
   .guestLink::after {
     transform-origin: center;

@@ -5,7 +5,6 @@ import {
   ArrowUpRight,
   CaretLeft,
   CaretRight,
-  Heart,
   MapPin,
   Phone,
   Star,
@@ -13,6 +12,7 @@ import {
 } from "@phosphor-icons/react";
 import { getRestaurantPhotos } from "../lib/foodPhotos";
 import PeekRating from "./PeekRating";
+import LiquidHeart from "./LiquidHeart";
 import GlyphRevealText from "./ui/glyph-reveal-text";
 import styles from "./components.module.css";
 
@@ -199,11 +199,7 @@ export default function RestaurantModal({
                   isFavorite ? "Saved in My Eatlist" : "Add to My Eatlist"
                 }
               >
-                <Heart
-                  size={17}
-                  weight={isFavorite ? "fill" : "bold"}
-                  aria-hidden="true"
-                />
+                <LiquidHeart size={19} filled={isFavorite} />
                 <span>{isFavorite ? "Saved" : "Eatlist"}</span>
               </button>
             </div>

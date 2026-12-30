@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CaretLeft, CaretRight, Heart, MapPin, Star } from "@phosphor-icons/react";
+import { CaretLeft, CaretRight, MapPin, Star } from "@phosphor-icons/react";
+import LiquidHeart from "./LiquidHeart";
 import { getRestaurantPhotos } from "../lib/foodPhotos";
 import styles from "./components.module.css";
 
@@ -103,7 +104,7 @@ export default function RestaurantCard({
           }
           title={isFavorite ? "Remove from My Eatlist" : "Save to My Eatlist"}
         >
-          <Heart size={16} weight={isFavorite ? "fill" : "bold"} aria-hidden="true" />
+          <LiquidHeart size={18} filled={isFavorite} />
         </button>
 
         {photos.length > 1 && (

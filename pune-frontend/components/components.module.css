@@ -794,3 +794,10 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Liquid heart: peek of liquid rising on hover before saving */
+.heartBtn:not(.heartBtnActive):hover [data-liquid="level"],
+.modalHeartBtn:not(.modalHeartBtnActive):hover [data-liquid="level"] {
+  transform: translateY(19px);
+}
+

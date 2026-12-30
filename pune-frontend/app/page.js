@@ -6,7 +6,6 @@ import Link from "next/link";
 import {
   ArrowLeft,
   CaretDown,
-  Heart,
   MagnifyingGlass,
   SlidersHorizontal,
   SignOut,
@@ -21,6 +20,7 @@ import RestaurantCard from "../components/RestaurantCard";
 import RestaurantModal from "../components/RestaurantModal";
 import HeroLanding from "../components/HeroLanding";
 import SiteFooter from "../components/SiteFooter";
+import LiquidHeart from "../components/LiquidHeart";
 import ThemeToggle from "../components/ThemeToggle";
 import { supabase } from "../lib/supabase";
 
@@ -545,11 +545,7 @@ export default function Home() {
                   }`}
                   aria-pressed={activeView === "eatlist"}
                 >
-                  <Heart
-                    size={15}
-                    weight={activeView === "eatlist" ? "fill" : "bold"}
-                    aria-hidden="true"
-                  />
+                  <LiquidHeart size={17} filled={activeView === "eatlist"} />
                   <span>My Eatlist</span>
                   <span className={styles.eatlistCount}>
                     {eatlistItems.length}

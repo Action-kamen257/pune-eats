@@ -1,0 +1,115 @@
+.heart {
+  display: block;
+  overflow: visible;
+  flex-shrink: 0;
+}
+
+.glass {
+  fill: rgba(255, 255, 255, 0.1);
+}
+
+.outline {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linejoin: round;
+  transition: stroke 0.35s ease;
+}
+
+.filled .outline {
+  stroke: #fda4af;
+}
+
+/* Liquid level: hidden below the heart until filled */
+.level {
+  transform: translateY(27px);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.filled .level {
+  transform: translateY(-1px);
+}
+
+.waveBack,
+.waveFront {
+  animation: lhWave 2.6s linear infinite;
+  animation-play-state: paused;
+}
+
+.waveBack {
+  animation-duration: 3.8s;
+  animation-direction: reverse;
+}
+
+.filled .waveBack,
+.filled .waveFront {
+  animation-play-state: running;
+}
+
+@keyframes lhWave {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-24px);
+  }
+}
+
+.bubble1,
+.bubble2 {
+  fill: rgba(255, 255, 255, 0.75);
+  opacity: 0;
+}
+
+.filled .bubble1 {
+  animation: lhBubble 2.4s ease-in infinite;
+}
+
+.filled .bubble2 {
+  animation: lhBubble 3.1s ease-in 0.9s infinite;
+}
+
+@keyframes lhBubble {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-9px);
+  }
+}
+
+.filled {
+  filter: drop-shadow(0 0 4px rgba(244, 63, 94, 0.5));
+  animation: lhSplash 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes lhSplash {
+  0% {
+    transform: scale(0.82);
+  }
+  45% {
+    transform: scale(1.22) rotate(-4deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waveBack,
+  .waveFront,
+  .bubble1,
+  .bubble2,
+  .filled {
+    animation: none;
+  }
+
+  .level {
+    transition: none;
+  }
+}

@@ -1,43 +1,155 @@
-import { MapPin, Star } from "@phosphor-icons/react";
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { CaretLeft, CaretRight, MapPin, Star } from "@phosphor-icons/react";
+import { getRestaurantPhotos } from "../lib/foodPhotos";
 import styles from "./components.module.css";
 
 export default function RestaurantCard({ restaurant, onClick }) {
   const { name, locality, rating, votes, cuisines, costForTwo } = restaurant;
+  const photos = useMemo(() => getRestaurantPhotos(restaurant, 4), [restaurant]);
+
+  const [slideIndex, setSlideIndex] = useState(0);
+  const [hovered, setHovered] = useState(false);
 
   const isHighRating = rating >= 4.3;
 
+  // Auto-advance slideshow smoothly while hovering the card (respects reduced motion)
+  useEffect(() => {
+    if (!hovered || photos.length <= 1) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setSlideIndex((prev) => (prev + 1) % photos.length);
+    }, 2200);
+
+    return () => clearInterval(timer);
+  }, [hovered, photos.length]);
+
+  const handleCardKeyDown = (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onClick?.();
+    }
+  };
+
+  const handlePrev = (e) => {
+    e.stopPropagation();
+    setSlideIndex((prev) => (prev - 1 + photos.length) % photos.length);
+  };
+
+  const handleNext = (e) => {
+    e.stopPropagation();
+    setSlideIndex((prev) => (prev + 1) % photos.length);
+  };
+
+  const handleDotClick = (e, idx) => {
+    e.stopPropagation();
+    setSlideIndex(idx);
+  };
+
   return (
-    <button type="button" className={styles.card} onClick={onClick}>
-      <div>
-        <div className={styles.cardTop}>
-          <h3 className={styles.cardTitle}>{name}</h3>
-          <span
-            className={`${styles.ratingBadge} ${
-              isHighRating ? styles.ratingBadgeHigh : ""
+    <article
+      role="button"
+      tabIndex={0}
+      className={styles.card}
+      onClick={onClick}
+      onKeyDown={handleCardKeyDown}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      aria-label={`View details for ${name}`}
+    >
+      <div className={styles.cardMedia}>
+        {photos.map((src, idx) => (
+          <img
+            key={src}
+            src={src}
+            alt={`${name} dish ${idx + 1}`}
+            loading="lazy"
+            decoding="async"
+            className={`${styles.slideImg} ${
+              idx === slideIndex ? styles.slideImgActive : ""
             }`}
-          >
-            <Star size={12} weight="fill" aria-hidden="true" />
-            {rating ? rating.toFixed(1) : "N/A"}
+          />
+        ))}
+
+        <div className={styles.mediaScrim} aria-hidden="true" />
+
+        {photos.length > 1 && (
+          <>
+            <button
+              type="button"
+              className={`${styles.slideNav} ${styles.slideNavPrev}`}
+              onClick={handlePrev}
+              aria-label={`Previous photo of ${name}`}
+            >
+              <CaretLeft size={14} weight="bold" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className={`${styles.slideNav} ${styles.slideNavNext}`}
+              onClick={handleNext}
+              aria-label={`Next photo of ${name}`}
+            >
+              <CaretRight size={14} weight="bold" aria-hidden="true" />
+            </button>
+
+            <div className={styles.slideDots} role="tablist" aria-label="Photos">
+              {photos.map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === slideIndex}
+                  aria-label={`Photo ${idx + 1} of ${photos.length}`}
+                  className={`${styles.slideDot} ${
+                    idx === slideIndex ? styles.slideDotActive : ""
+                  }`}
+                  onClick={(e) => handleDotClick(e, idx)}
+                />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+
+      <div className={styles.cardBody}>
+        <div>
+          <div className={styles.cardTop}>
+            <h3 className={styles.cardTitle}>{name}</h3>
+            <span
+              className={`${styles.ratingBadge} ${
+                isHighRating ? styles.ratingBadgeHigh : ""
+              }`}
+            >
+              <Star size={12} weight="fill" aria-hidden="true" />
+              {rating ? rating.toFixed(1) : "N/A"}
+            </span>
+          </div>
+
+          <div className={styles.locality}>
+            <MapPin size={14} weight="regular" aria-hidden="true" />
+            <span>{locality || "Pune"}</span>
+          </div>
+
+          <p className={styles.cuisines}>{cuisines || "Multi-cuisine"}</p>
+        </div>
+
+        <div className={styles.costRow}>
+          <span className={styles.costValue}>
+            {costForTwo ? `₹${costForTwo.toLocaleString()}` : "N/A"}{" "}
+            <span className={styles.costSuffix}>for two</span>
+          </span>
+          <span className={styles.votes}>
+            {votes ? `${votes.toLocaleString()} votes` : "Unrated"}
           </span>
         </div>
-
-        <div className={styles.locality}>
-          <MapPin size={14} weight="regular" aria-hidden="true" />
-          <span>{locality || "Pune"}</span>
-        </div>
-
-        <p className={styles.cuisines}>{cuisines || "Multi-cuisine"}</p>
       </div>
-
-      <div className={styles.costRow}>
-        <span className={styles.costValue}>
-          {costForTwo ? `₹${costForTwo.toLocaleString()}` : "N/A"}{" "}
-          <span className={styles.costSuffix}>for two</span>
-        </span>
-        <span className={styles.votes}>
-          {votes ? `${votes.toLocaleString()} votes` : "Unrated"}
-        </span>
-      </div>
-    </button>
+    </article>
   );
 }

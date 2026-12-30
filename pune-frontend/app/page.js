@@ -132,7 +132,7 @@ export default function Home() {
         let query = supabase
           .from("restaurants")
           .select(
-            "id, name, locality, rating, votes, cuisines, cost_for_two, phone, web_link",
+            "id, name, locality, rating, votes, cuisines, cost_for_two, phone, web_link, photos",
             { count: "exact" }
           );
 
@@ -168,6 +168,7 @@ export default function Home() {
             costForTwo: r.cost_for_two,
             phone: r.phone,
             webLink: r.web_link,
+            photos: r.photos || [],
           }));
           const totalCount = count || 0;
           setRestaurants(normalized);

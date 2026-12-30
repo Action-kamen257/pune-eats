@@ -161,8 +161,8 @@ export default function SiteFooter({
               <img
                 src="/ramen-hero.webp"
                 alt=""
-                width={34}
-                height={34}
+                width={52}
+                height={52}
                 className={styles.brandIcon}
               />
               <span className={styles.brandName}>Pune Eats</span>

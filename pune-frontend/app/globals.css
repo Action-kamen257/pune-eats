@@ -29,6 +29,9 @@ html[data-theme="light"] {
   --shadow-modal: 0 24px 56px rgba(21, 19, 17, 0.18);
 
   /* Ambient backdrop tokens (Light) */
+  --hero-bg-image: url("/hero-bg-light.webp");
+  --hero-scrim-top: rgba(246, 244, 240, 0.18);
+  --hero-scrim-center: rgba(246, 244, 240, 0.28);
   --aura-1: rgba(234, 88, 12, 0.14);
   --aura-2: rgba(245, 158, 11, 0.11);
   --aura-3: rgba(194, 65, 12, 0.08);
@@ -77,6 +80,9 @@ html[data-theme="light"] {
     --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
     --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.55);
 
+    --hero-bg-image: url("/hero-bg-dark.webp");
+    --hero-scrim-top: rgba(12, 14, 18, 0.2);
+    --hero-scrim-center: rgba(12, 14, 18, 0.34);
     --aura-1: rgba(234, 88, 12, 0.22);
     --aura-2: rgba(245, 158, 11, 0.12);
     --aura-3: rgba(154, 52, 18, 0.16);
@@ -113,6 +119,9 @@ html[data-theme="dark"] {
   --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
   --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.55);
 
+  --hero-bg-image: url("/hero-bg-dark.webp");
+  --hero-scrim-top: rgba(12, 14, 18, 0.2);
+  --hero-scrim-center: rgba(12, 14, 18, 0.34);
   --aura-1: rgba(234, 88, 12, 0.22);
   --aura-2: rgba(245, 158, 11, 0.12);
   --aura-3: rgba(154, 52, 18, 0.16);

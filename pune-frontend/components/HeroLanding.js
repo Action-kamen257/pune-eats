@@ -101,8 +101,14 @@ export default function HeroLanding({ onBrowseAsGuest, onQuickFilter }) {
     const el = pageRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    el.style.setProperty("--mx", `${(e.clientX - rect.left).toFixed(0)}px`);
-    el.style.setProperty("--my", `${(e.clientY - rect.top).toFixed(0)}px`);
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    el.style.setProperty("--mx", `${x.toFixed(0)}px`);
+    el.style.setProperty("--my", `${y.toFixed(0)}px`);
+    if (rect.width && rect.height) {
+      el.style.setProperty("--px", ((x / rect.width - 0.5) * 2).toFixed(3));
+      el.style.setProperty("--py", ((y / rect.height - 0.5) * 2).toFixed(3));
+    }
   };
 
   const handleBowlPointerMove = (e) => {
@@ -200,10 +206,10 @@ export default function HeroLanding({ onBrowseAsGuest, onQuickFilter }) {
       onPointerMove={handlePagePointerMove}
     >
       <div className={styles.bgStage} aria-hidden="true">
-        <span className={styles.dotGrid} />
-        <span className={`${styles.aura} ${styles.auraOne}`} />
-        <span className={`${styles.aura} ${styles.auraTwo}`} />
-        <span className={`${styles.aura} ${styles.auraThree}`} />
+        <div className={styles.bgArtworkWrap}>
+          <div className={styles.bgArtwork} />
+        </div>
+        <span className={styles.bgVignette} />
         <span className={styles.cursorGlow} />
         <div className={styles.motes}>
           {AMBIENT_MOTES.map((m, idx) => (

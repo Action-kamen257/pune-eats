@@ -1,6 +1,8 @@
 .page {
   --mx: 36%;
   --my: 24%;
+  --px: 0;
+  --py: 0;
   position: relative;
   min-height: 100dvh;
   display: flex;
@@ -19,54 +21,44 @@
   z-index: 0;
 }
 
-.dotGrid {
+.bgArtworkWrap {
   position: absolute;
-  inset: 0;
-  background-image: radial-gradient(circle at 1px 1px, var(--dot-color) 1.1px, transparent 0);
-  background-size: 28px 28px;
-  mask-image: radial-gradient(ellipse 88% 76% at 50% 34%, #000 35%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 88% 76% at 50% 34%, #000 35%, transparent 100%);
-}
-
-.aura {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(78px);
+  inset: -24px;
+  transform: translate3d(calc(var(--px) * -10px), calc(var(--py) * -8px), 0);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
-.auraOne {
-  width: 620px;
-  height: 460px;
-  left: 6%;
-  top: 4%;
-  background: radial-gradient(circle, var(--aura-1) 0%, transparent 72%);
-  animation: auraDriftOne 18s ease-in-out infinite alternate;
+.bgArtwork {
+  position: absolute;
+  inset: 0;
+  background-image: var(--hero-bg-image);
+  background-size: cover;
+  background-position: center 24%;
+  background-repeat: no-repeat;
+  animation: heroBgBreathe 24s ease-in-out infinite alternate;
+  will-change: transform;
 }
 
-.auraTwo {
-  width: 560px;
-  height: 420px;
-  right: 4%;
-  top: 12%;
-  background: radial-gradient(circle, var(--aura-2) 0%, transparent 72%);
-  animation: auraDriftTwo 22s ease-in-out infinite alternate;
-}
-
-.auraThree {
-  width: 680px;
-  height: 360px;
-  left: 28%;
-  top: 46%;
-  background: radial-gradient(circle, var(--aura-3) 0%, transparent 74%);
-  animation: auraDriftThree 25s ease-in-out infinite alternate;
+.bgVignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 34%, var(--hero-scrim-center), transparent 78%),
+    linear-gradient(
+      180deg,
+      var(--hero-scrim-top) 0%,
+      transparent 28%,
+      transparent 66%,
+      var(--bg) 96%
+    );
 }
 
 .cursorGlow {
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    460px circle at var(--mx) var(--my),
+    440px circle at var(--mx) var(--my),
     var(--cursor-glow) 0%,
     transparent 68%
   );
@@ -89,30 +81,12 @@
   animation: moteRise 14s linear infinite;
 }
 
-@keyframes auraDriftOne {
+@keyframes heroBgBreathe {
   0% {
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: scale(1.01);
   }
   100% {
-    transform: translate3d(54px, 34px, 0) scale(1.12);
-  }
-}
-
-@keyframes auraDriftTwo {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1.04);
-  }
-  100% {
-    transform: translate3d(-48px, 42px, 0) scale(0.94);
-  }
-}
-
-@keyframes auraDriftThree {
-  0% {
-    transform: translate3d(-24px, 16px, 0) scale(0.96);
-  }
-  100% {
-    transform: translate3d(38px, -28px, 0) scale(1.08);
+    transform: scale(1.06);
   }
 }
 
@@ -122,10 +96,10 @@
     opacity: 0;
   }
   18% {
-    opacity: 0.7;
+    opacity: 0.65;
   }
   75% {
-    opacity: 0.35;
+    opacity: 0.3;
   }
   100% {
     transform: translate3d(22px, -78vh, 0) scale(1.1);
@@ -858,9 +832,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bowlImg,
-  .aura,
+  .bgArtwork,
   .mote {
     animation: none;
+  }
+  .bgArtworkWrap {
+    transform: none;
   }
   .mote {
     display: none;

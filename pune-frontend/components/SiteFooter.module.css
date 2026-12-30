@@ -1,0 +1,455 @@
+.footer {
+  --mx: 0;
+  --my: 0;
+  position: relative;
+  width: 100%;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  overflow: hidden;
+  margin-top: auto;
+}
+
+.ambientGlow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(760px 360px at 78% 36%, var(--accent-soft), transparent 72%),
+    radial-gradient(520px 300px at 14% 72%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Interactive floating food tiles in the background */
+.foodField {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.foodTile {
+  --depth: 14px;
+  --rot: 0deg;
+  position: absolute;
+  padding: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 12%, transparent);
+  background: var(--surface);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34);
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translate3d(
+      calc(var(--mx) * var(--depth) * -1),
+      calc(var(--my) * var(--depth) * -1),
+      0
+    )
+    rotate(var(--rot));
+  transition:
+    transform 320ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 220ms var(--ease),
+    box-shadow 260ms var(--ease),
+    opacity 220ms var(--ease);
+}
+
+.foodTile:hover,
+.foodTile:focus-visible {
+  z-index: 6;
+  opacity: 1 !important;
+  border-color: var(--accent-hover);
+  box-shadow:
+    0 24px 48px rgba(0, 0, 0, 0.52),
+    0 0 0 1px color-mix(in srgb, var(--accent-hover) 45%, transparent);
+  transform: translate3d(
+      calc(var(--mx) * var(--depth) * -1),
+      calc(var(--my) * var(--depth) * -1 - 7px),
+      0
+    )
+    rotate(0deg)
+    scale(1.06);
+  outline: none;
+}
+
+.tileImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: saturate(0.9) brightness(0.56);
+  transition: filter 260ms var(--ease), transform 420ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.foodTile:hover .tileImg,
+.foodTile:focus-visible .tileImg {
+  filter: saturate(1.12) brightness(0.86);
+  transform: scale(1.05);
+}
+
+.tileTag {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(12, 14, 18, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  backdrop-filter: blur(6px);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background-color 200ms var(--ease), color 200ms var(--ease), border-color 200ms var(--ease);
+}
+
+.tagHover {
+  display: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.foodTile:hover .tileTag,
+.foodTile:focus-visible .tileTag {
+  background: var(--accent);
+  border-color: var(--accent-hover);
+  color: var(--accent-foreground);
+  font-weight: 700;
+}
+
+.foodTile:hover .tagDefault,
+.foodTile:focus-visible .tagDefault {
+  display: none;
+}
+
+.foodTile:hover .tagHover,
+.foodTile:focus-visible .tagHover {
+  display: inline-flex;
+}
+
+/* Tile placement — kept cleanly in the right showcase zone + subtle bottom-left accent */
+.t1 {
+  --rot: 5deg;
+  width: 168px;
+  height: 116px;
+  right: 48px;
+  top: 34px;
+}
+
+.t2 {
+  --rot: -4deg;
+  width: 190px;
+  height: 130px;
+  right: 196px;
+  top: 168px;
+}
+
+.t3 {
+  --rot: -5deg;
+  width: 162px;
+  height: 110px;
+  right: 44px;
+  bottom: 94px;
+}
+
+.t4 {
+  --rot: -5deg;
+  width: 144px;
+  height: 98px;
+  left: 36px;
+  bottom: 88px;
+  opacity: 0.42;
+}
+
+.t5 {
+  --rot: -3deg;
+  width: 142px;
+  height: 96px;
+  right: 244px;
+  top: 30px;
+  opacity: 0.72;
+}
+
+.t6 {
+  --rot: 4deg;
+  width: 154px;
+  height: 104px;
+  right: 264px;
+  bottom: 90px;
+  opacity: 0.78;
+}
+
+.textScrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--bg) 94%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 86%, transparent) 56%,
+    color-mix(in srgb, var(--bg) 34%, transparent) 84%,
+    color-mix(in srgb, var(--bg) 18%, transparent) 100%
+  );
+  z-index: 3;
+  pointer-events: none;
+}
+
+.inner {
+  position: relative;
+  z-index: 4;
+  max-width: 1240px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 56px 32px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+  pointer-events: none;
+}
+
+.topGrid {
+  display: grid;
+  grid-template-columns: 1.4fr 0.85fr 0.9fr 0.9fr 1.25fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.brandCol,
+.navCol,
+.bottomBar {
+  pointer-events: auto;
+}
+
+.brandRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.brandIcon {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  display: block;
+}
+
+.brandName {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+
+.brandDesc {
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  max-width: 280px;
+  margin-bottom: 18px;
+}
+
+.statChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.chip {
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.chip strong {
+  color: var(--text-primary);
+}
+
+.interactiveHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--accent-hover);
+}
+
+.pulseDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-hover);
+  flex-shrink: 0;
+}
+
+.colTitle {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.linkList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.footerBtn,
+.footerLink {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  transition: color 0.16s var(--ease), transform 0.16s var(--ease);
+}
+
+.footerBtn:hover,
+.footerLink:hover {
+  color: var(--text-primary);
+  transform: translateX(2px);
+}
+
+.footerBtnHighlight {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.footerBtnHighlight svg {
+  color: var(--accent-hover);
+}
+
+.signedInText {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.signedInText strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.spacerCol {
+  pointer-events: none;
+}
+
+.bottomBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.bottomLeft {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+
+.monoBadge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.backTop {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s var(--ease), transform 0.14s var(--ease);
+}
+
+.backTop:hover {
+  background: var(--surface-subtle);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 1080px) {
+  .topGrid {
+    grid-template-columns: 1.3fr 1fr 1fr 1fr;
+  }
+  .spacerCol {
+    display: none;
+  }
+  .t2,
+  .t5,
+  .t6 {
+    opacity: 0.25;
+  }
+  .t1,
+  .t3 {
+    opacity: 0.32;
+  }
+}
+
+@media (max-width: 780px) {
+  .inner {
+    padding: 44px 20px 24px;
+  }
+  .topGrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px 20px;
+  }
+  .brandCol {
+    grid-column: 1 / -1;
+  }
+  .foodField {
+    opacity: 0.32;
+  }
+  .t4,
+  .t5,
+  .t6 {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .topGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foodTile {
+    transform: rotate(var(--rot));
+    transition: border-color 180ms ease, opacity 180ms ease;
+  }
+  .foodTile:hover,
+  .foodTile:focus-visible {
+    transform: rotate(0deg);
+  }
+}

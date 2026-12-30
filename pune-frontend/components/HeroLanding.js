@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRight, Star } from "@phosphor-icons/react";
+import SiteFooter from "./SiteFooter";
 import styles from "./HeroLanding.module.css";
 
 const PREVIEW_CARDS = [
@@ -28,7 +29,7 @@ const PREVIEW_CARDS = [
   },
 ];
 
-export default function HeroLanding({ onBrowseAsGuest }) {
+export default function HeroLanding({ onBrowseAsGuest, onQuickFilter }) {
   return (
     <div className={styles.page}>
       <header className={styles.nav}>
@@ -141,6 +142,8 @@ export default function HeroLanding({ onBrowseAsGuest }) {
           <div className={styles.bottomFade} />
         </div>
       </main>
+
+      <SiteFooter onQuickFilter={onQuickFilter} />
     </div>
   );
 }

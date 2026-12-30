@@ -17,6 +17,7 @@ import styles from "./page.module.css";
 import RestaurantCard from "../components/RestaurantCard";
 import RestaurantModal from "../components/RestaurantModal";
 import HeroLanding from "../components/HeroLanding";
+import SiteFooter from "../components/SiteFooter";
 import { supabase } from "../lib/supabase";
 
 const SKELETON_COUNT = 12;
@@ -147,7 +148,12 @@ export default function Home() {
           );
 
         if (search) {
-          query = query.ilike("name", `%${search}%`);
+          const clean = search.replace(/[(),]/g, " ").trim();
+          if (clean) {
+            query = query.or(
+              `name.ilike.%${clean}%,cuisines.ilike.%${clean}%,locality.ilike.%${clean}%`
+            );
+          }
         }
 
         if (minRating) {
@@ -216,6 +222,51 @@ export default function Home() {
     setMaxCost("3000");
     setSort("-rating");
     setPage(1);
+  };
+
+  const handleQuickFilter = (action) => {
+    if (!user) setGuestMode(true);
+    setSelectedRestaurant(null);
+    setPage(1);
+
+    if (!action || action.type === "all") {
+      setSearch("");
+      setMinRating("");
+      setMaxCost("3000");
+      setSort("-rating");
+      return;
+    }
+
+    if (action.type === "search") {
+      setSearch(action.value || "");
+      setMinRating("");
+      setMaxCost("3000");
+      setSort("-rating");
+      return;
+    }
+
+    if (action.type === "topRated") {
+      setSearch("");
+      setMinRating("4.5");
+      setMaxCost("3000");
+      setSort("-rating");
+      return;
+    }
+
+    if (action.type === "budget") {
+      setSearch("");
+      setMinRating("");
+      setMaxCost("500");
+      setSort("costForTwo");
+      return;
+    }
+
+    if (action.type === "mostVoted") {
+      setSearch("");
+      setMinRating("");
+      setMaxCost("3000");
+      setSort("-votes");
+    }
   };
 
   const appendGuestLog = (entry) => {
@@ -325,7 +376,12 @@ export default function Home() {
   }
 
   if (!user && !guestMode) {
-    return <HeroLanding onBrowseAsGuest={() => setGuestMode(true)} />;
+    return (
+      <HeroLanding
+        onBrowseAsGuest={() => setGuestMode(true)}
+        onQuickFilter={handleQuickFilter}
+      />
+    );
   }
 
   return (
@@ -384,8 +440,8 @@ export default function Home() {
             <input
               type="text"
               className={styles.searchInput}
-              placeholder="Search restaurant name..."
-              aria-label="Search restaurants by name"
+              placeholder="Search restaurant, cuisine, or locality..."
+              aria-label="Search restaurants by name, cuisine, or locality"
               value={search}
               onChange={(e) => handleFilterChange(setSearch, e.target.value)}
             />
@@ -606,6 +662,12 @@ export default function Home() {
           onClose={() => setSelectedRestaurant(null)}
         />
       )}
+
+      <SiteFooter
+        user={user}
+        onQuickFilter={handleQuickFilter}
+        onLogout={handleLogout}
+      />
     </div>
   );
 }

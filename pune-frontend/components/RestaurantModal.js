@@ -10,6 +10,7 @@ export default function RestaurantModal({
   restaurant,
   userRating,
   onRate,
+  onUndoRate,
   onClose,
 }) {
   useEffect(() => {
@@ -144,17 +145,46 @@ export default function RestaurantModal({
         </div>
 
         <div className={styles.modalRatingSection}>
-          <span className={styles.detailLabel}>
-            <GlyphRevealText
-              text={
-                hasUserRated
-                  ? `Your rating: ${activeRating.toFixed(1)} / 5.0`
-                  : `Original rating: ${originalRating.toFixed(1)} / 5.0`
-              }
-              baseDelay={420}
-              stepDelay={35}
-            />
-          </span>
+          <div className={styles.modalRatingHeader}>
+            <span className={styles.detailLabel}>
+              <GlyphRevealText
+                key={hasUserRated ? `rated-${activeRating}` : `orig-${originalRating}`}
+                text={
+                  hasUserRated
+                    ? `Your rating: ${activeRating.toFixed(1)} / 5.0`
+                    : `Original rating: ${originalRating.toFixed(1)} / 5.0`
+                }
+                baseDelay={hasUserRated ? 0 : 420}
+                stepDelay={35}
+              />
+            </span>
+            {hasUserRated && (
+              <button
+                type="button"
+                className={styles.undoBtn}
+                onClick={() => onUndoRate?.()}
+                aria-label={`Undo your rating for ${name}`}
+                title="Undo your rating"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className={styles.undoIcon}
+                  aria-hidden="true"
+                >
+                  <path d="M9 14 4 9l5-5" />
+                  <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" />
+                </svg>
+              </button>
+            )}
+          </div>
           <PeekRating
             value={activeRating}
             count={5}

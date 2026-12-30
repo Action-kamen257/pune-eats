@@ -43,6 +43,7 @@ export default function Home() {
       } = await supabase.auth.getSession();
       if (session?.user) {
         setUser({
+          id: session.user.id,
           name:
             session.user.user_metadata?.name ||
             session.user.email?.split("@")[0] ||
@@ -59,6 +60,7 @@ export default function Home() {
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session?.user) {
         setUser({
+          id: session.user.id,
           name:
             session.user.user_metadata?.name ||
             session.user.email?.split("@")[0] ||
@@ -72,6 +74,43 @@ export default function Home() {
 
     return () => subscription.unsubscribe();
   }, []);
+
+  // Load persisted user ratings (Supabase when signed in, localStorage for guests)
+  useEffect(() => {
+    let active = true;
+
+    const loadRatings = async () => {
+      if (user?.id) {
+        const { data, error } = await supabase
+          .from("user_ratings")
+          .select("restaurant_id, rating")
+          .eq("user_id", user.id);
+
+        if (!error && active) {
+          const map = {};
+          for (const row of data || []) {
+            map[row.restaurant_id] = row.rating;
+          }
+          setUserRatings(map);
+        }
+      } else {
+        try {
+          const saved = localStorage.getItem("puneEatsUserRatings");
+          if (active) {
+            setUserRatings(saved ? JSON.parse(saved) : {});
+          }
+        } catch {
+          if (active) setUserRatings({});
+        }
+      }
+    };
+
+    loadRatings();
+
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
 
   useEffect(() => {
     const fetchRestaurants = async () => {
@@ -167,8 +206,87 @@ export default function Home() {
     setPage(1);
   };
 
-  const handleRateRestaurant = (restaurantId, value) => {
-    setUserRatings((prev) => ({ ...prev, [restaurantId]: value }));
+  const appendGuestLog = (entry) => {
+    try {
+      const existing = JSON.parse(localStorage.getItem("puneEatsRatingLogs") || "[]");
+      existing.push({ ...entry, created_at: new Date().toISOString() });
+      localStorage.setItem("puneEatsRatingLogs", JSON.stringify(existing));
+    } catch {}
+  };
+
+  const handleRateRestaurant = async (restaurantId, value) => {
+    const previousRating = userRatings[restaurantId] ?? null;
+    const nextRatings = { ...userRatings, [restaurantId]: value };
+    setUserRatings(nextRatings);
+
+    if (user?.id) {
+      const { error: upsertErr } = await supabase
+        .from("user_ratings")
+        .upsert(
+          {
+            user_id: user.id,
+            restaurant_id: restaurantId,
+            rating: value,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "user_id,restaurant_id" }
+        );
+      if (upsertErr) console.error("Error saving rating:", upsertErr);
+
+      const { error: logErr } = await supabase.from("rating_logs").insert({
+        user_id: user.id,
+        restaurant_id: restaurantId,
+        action: "rate",
+        rating: value,
+        previous_rating: previousRating,
+      });
+      if (logErr) console.error("Error logging rating:", logErr);
+    } else {
+      try {
+        localStorage.setItem("puneEatsUserRatings", JSON.stringify(nextRatings));
+      } catch {}
+      appendGuestLog({
+        restaurant_id: restaurantId,
+        action: "rate",
+        rating: value,
+        previous_rating: previousRating,
+      });
+    }
+  };
+
+  const handleUndoRating = async (restaurantId) => {
+    const previousRating = userRatings[restaurantId] ?? null;
+    const nextRatings = { ...userRatings };
+    delete nextRatings[restaurantId];
+    setUserRatings(nextRatings);
+
+    if (user?.id) {
+      const { error: deleteErr } = await supabase
+        .from("user_ratings")
+        .delete()
+        .eq("user_id", user.id)
+        .eq("restaurant_id", restaurantId);
+      if (deleteErr) console.error("Error removing rating:", deleteErr);
+
+      const { error: logErr } = await supabase.from("rating_logs").insert({
+        user_id: user.id,
+        restaurant_id: restaurantId,
+        action: "undo",
+        rating: null,
+        previous_rating: previousRating,
+      });
+      if (logErr) console.error("Error logging undo:", logErr);
+    } else {
+      try {
+        localStorage.setItem("puneEatsUserRatings", JSON.stringify(nextRatings));
+      } catch {}
+      appendGuestLog({
+        restaurant_id: restaurantId,
+        action: "undo",
+        rating: null,
+        previous_rating: previousRating,
+      });
+    }
   };
 
   const hasActiveFilters =
@@ -464,6 +582,7 @@ export default function Home() {
           restaurant={selectedRestaurant}
           userRating={userRatings[selectedRestaurant._id]}
           onRate={(value) => handleRateRestaurant(selectedRestaurant._id, value)}
+          onUndoRate={() => handleUndoRating(selectedRestaurant._id)}
           onClose={() => setSelectedRestaurant(null)}
         />
       )}

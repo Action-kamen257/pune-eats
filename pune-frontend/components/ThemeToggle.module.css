@@ -3,8 +3,10 @@
   width: 36px;
   height: 36px;
   border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
+  border: 1px solid var(--glass-border-outer);
+  background: var(--glass-bg-subtle);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   color: var(--text-primary);
   display: inline-flex;
   align-items: center;
@@ -12,7 +14,7 @@
   cursor: pointer;
   overflow: hidden;
   flex-shrink: 0;
-  box-shadow: var(--shadow-xs);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-xs);
   transition:
     border-color 200ms var(--ease),
     background-color 200ms var(--ease),

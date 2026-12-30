@@ -324,9 +324,6 @@ export default function SiteFooter({ user, onQuickFilter, onLogout }) {
         <div className={styles.bottomBar}>
           <div className={styles.bottomLeft}>
             <span>© 2026 Pune Eats · Crafted by Tushar</span>
-            <span className={styles.monoBadge}>
-              Next.js · Supabase · Vercel
-            </span>
           </div>
           <button
             type="button"

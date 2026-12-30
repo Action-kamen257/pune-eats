@@ -318,13 +318,31 @@
   align-items: center;
   gap: 6px;
   text-align: left;
-  transition: color 0.16s var(--ease), transform 0.16s var(--ease);
+  transition: color 0.18s var(--ease), transform 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.footerBtn svg,
+.footerLink svg {
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .footerBtn:hover,
 .footerLink:hover {
   color: var(--text-primary);
-  transform: translateX(2px);
+  transform: translateX(4px);
+}
+
+.footerBtn:hover svg {
+  transform: translateX(3px);
+}
+
+.footerLink:hover svg {
+  transform: translate(2px, -2px);
+}
+
+.footerBtn:active,
+.footerLink:active {
+  transform: translateX(2px) scale(0.98);
 }
 
 .footerBtnHighlight {
@@ -381,12 +399,28 @@
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.16s var(--ease), transform 0.14s var(--ease);
+  transition:
+    background-color 0.18s var(--ease),
+    border-color 0.18s var(--ease),
+    transform 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.backTop svg {
+  transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .backTop:hover {
   background: var(--surface-subtle);
-  transform: translateY(-1px);
+  border-color: var(--accent-hover);
+  transform: translateY(-2px);
+}
+
+.backTop:hover svg {
+  transform: translateY(-3px);
+}
+
+.backTop:active {
+  transform: scale(0.96);
 }
 
 @media (max-width: 1080px) {

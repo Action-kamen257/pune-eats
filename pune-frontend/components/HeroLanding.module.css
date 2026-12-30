@@ -54,6 +54,7 @@
 }
 
 .btnGhost {
+  position: relative;
   height: 36px;
   padding: 0 14px;
   border-radius: var(--radius-control);
@@ -62,7 +63,21 @@
   color: var(--text-secondary);
   display: inline-flex;
   align-items: center;
-  transition: color 0.16s var(--ease), background-color 0.16s var(--ease);
+  transition: color 0.18s var(--ease), background-color 0.18s var(--ease), transform 0.16s var(--ease);
+}
+
+.btnGhost::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 5px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: var(--accent-hover);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .btnGhost:hover {
@@ -70,7 +85,17 @@
   background: var(--surface-subtle);
 }
 
+.btnGhost:hover::after {
+  transform: scaleX(1);
+}
+
+.btnGhost:active {
+  transform: scale(0.97);
+}
+
 .btnPrimary {
+  position: relative;
+  overflow: hidden;
   height: 36px;
   padding: 0 16px;
   border-radius: var(--radius-control);
@@ -81,15 +106,37 @@
   letter-spacing: -0.01em;
   display: inline-flex;
   align-items: center;
-  transition: background-color 0.16s var(--ease), transform 0.12s var(--ease);
+  transition:
+    background-color 0.18s var(--ease),
+    transform 0.18s cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 0.2s var(--ease);
+}
+
+.btnPrimary::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -130%;
+  width: 70%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: skewX(-18deg);
+  transition: left 520ms cubic-bezier(0.23, 1, 0.32, 1);
+  pointer-events: none;
 }
 
 .btnPrimary:hover {
   background: var(--accent-hover);
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+.btnPrimary:hover::after {
+  left: 150%;
 }
 
 .btnPrimary:active {
-  transform: scale(0.98);
+  transform: scale(0.96);
 }
 
 .hero {
@@ -290,6 +337,8 @@
 }
 
 .ctaMain {
+  position: relative;
+  overflow: hidden;
   height: 46px;
   padding: 0 24px;
   border-radius: 9px;
@@ -301,16 +350,45 @@
   align-items: center;
   gap: 8px;
   box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 28%, transparent);
-  transition: background-color 0.16s var(--ease), transform 0.12s var(--ease);
+  transition:
+    background-color 0.18s var(--ease),
+    transform 0.2s cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 0.22s var(--ease);
+}
+
+.ctaMain::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -130%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transform: skewX(-18deg);
+  transition: left 540ms cubic-bezier(0.23, 1, 0.32, 1);
+  pointer-events: none;
+}
+
+.ctaMain svg {
+  transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .ctaMain:hover {
   background: var(--accent-hover);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--accent) 36%, transparent);
+}
+
+.ctaMain:hover::after {
+  left: 150%;
+}
+
+.ctaMain:hover svg {
+  transform: translateX(4px);
 }
 
 .ctaMain:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 .ctaSec {
@@ -324,14 +402,26 @@
   font-weight: 600;
   display: inline-flex;
   align-items: center;
-  transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease);
+  transition:
+    background-color 0.18s var(--ease),
+    border-color 0.2s var(--ease),
+    transform 0.2s cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 0.2s var(--ease);
 }
 
 .ctaSec:hover {
   background: var(--surface-subtle);
+  border-color: var(--accent-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+}
+
+.ctaSec:active {
+  transform: scale(0.97);
 }
 
 .guestLink {
+  position: relative;
   background: none;
   border: none;
   padding: 4px 8px;
@@ -339,13 +429,33 @@
   color: var(--text-muted);
   cursor: pointer;
   margin-bottom: 24px;
-  transition: color 0.16s var(--ease);
+  transition: color 0.18s var(--ease), transform 0.16s var(--ease);
+}
+
+.guestLink::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  height: 1.5px;
+  border-radius: 999px;
+  background: var(--accent-hover);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .guestLink:hover {
   color: var(--text-primary);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+}
+
+.guestLink:hover::after {
+  transform: scaleX(1);
+}
+
+.guestLink:active {
+  transform: scale(0.96);
 }
 
 .metaStrip {
@@ -455,18 +565,34 @@
     transform 0.14s var(--ease);
 }
 
+.scrollBtn svg {
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
 .scrollBtn:hover {
   background: var(--surface-subtle);
   border-color: var(--accent-hover);
-  transform: translateY(-50%) scale(1.06);
+  transform: translateY(-50%) scale(1.1);
+}
+
+.scrollBtn:active {
+  transform: translateY(-50%) scale(0.94);
 }
 
 .scrollBtnPrev {
   left: -14px;
 }
 
+.scrollBtnPrev:hover svg {
+  transform: translateX(-2.5px);
+}
+
 .scrollBtnNext {
   right: -14px;
+}
+
+.scrollBtnNext:hover svg {
+  transform: translateX(2.5px);
 }
 
 .cardPhoto {

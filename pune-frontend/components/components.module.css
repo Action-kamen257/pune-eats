@@ -80,13 +80,22 @@
     transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+.heartBtn svg {
+  transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
 .heartBtn:hover {
   background: rgba(12, 14, 18, 0.85);
-  transform: scale(1.08);
+  border-color: rgba(248, 113, 113, 0.55);
+  transform: scale(1.1);
+}
+
+.heartBtn:hover svg {
+  transform: rotate(-8deg) scale(1.12);
 }
 
 .heartBtn:active {
-  transform: scale(0.92);
+  transform: scale(0.9);
 }
 
 .heartBtnActive {
@@ -95,8 +104,30 @@
   color: #f87171;
 }
 
+.heartBtnActive svg {
+  animation: heartBeat 420ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
 .heartBtnActive:hover {
   background: rgba(239, 68, 68, 0.32);
+}
+
+@keyframes heartBeat {
+  0% {
+    transform: scale(1);
+  }
+  28% {
+    transform: scale(1.34);
+  }
+  52% {
+    transform: scale(0.9);
+  }
+  76% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 .slideNav {
@@ -122,16 +153,33 @@
   opacity: 1;
 }
 
+.slideNav svg {
+  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
 .slideNav:hover {
-  background: rgba(12, 14, 18, 0.85);
+  background: rgba(12, 14, 18, 0.88);
+  transform: translateY(-50%) scale(1.1);
+}
+
+.slideNav:active {
+  transform: translateY(-50%) scale(0.94);
 }
 
 .slideNavPrev {
   left: 8px;
 }
 
+.slideNavPrev:hover svg {
+  transform: translateX(-2px);
+}
+
 .slideNavNext {
   right: 8px;
+}
+
+.slideNavNext:hover svg {
+  transform: translateX(2px);
 }
 
 .slideDots {
@@ -363,8 +411,17 @@
   transition: background-color 0.16s var(--ease), transform 0.12s var(--ease);
 }
 
+.modalSlideNav svg {
+  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
 .modalSlideNav:hover {
-  background: rgba(12, 14, 18, 0.85);
+  background: rgba(12, 14, 18, 0.88);
+  transform: translateY(-50%) scale(1.1);
+}
+
+.modalSlideNav:active {
+  transform: translateY(-50%) scale(0.94);
 }
 
 .modalSlideCount {
@@ -406,9 +463,22 @@
   transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
 }
 
+.closeBtn svg {
+  transition: transform 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
 .closeBtn:hover {
   background: rgba(12, 14, 18, 0.88);
+  border-color: rgba(255, 255, 255, 0.32);
   color: #ffffff;
+}
+
+.closeBtn:hover svg {
+  transform: rotate(90deg);
+}
+
+.closeBtn:active {
+  transform: scale(0.92);
 }
 
 .modalHeader {
@@ -443,19 +513,32 @@
     transform 0.14s var(--ease);
 }
 
+.modalHeartBtn svg {
+  transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
 .modalHeartBtn:hover {
   border-color: #f87171;
   color: #f87171;
+  transform: translateY(-1px);
+}
+
+.modalHeartBtn:hover svg {
+  transform: rotate(-8deg) scale(1.14);
 }
 
 .modalHeartBtn:active {
-  transform: scale(0.95);
+  transform: scale(0.94);
 }
 
 .modalHeartBtnActive {
   background: rgba(239, 68, 68, 0.14);
   border-color: rgba(248, 113, 113, 0.55);
   color: #f87171;
+}
+
+.modalHeartBtnActive svg {
+  animation: heartBeat 420ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .modalTitle {
@@ -590,6 +673,8 @@
 }
 
 .primaryBtn {
+  position: relative;
+  overflow: hidden;
   flex: 1;
   height: 42px;
   padding: 0 18px;
@@ -605,16 +690,46 @@
   justify-content: center;
   gap: 6px;
   cursor: pointer;
-  transition: background-color 0.16s var(--ease), transform 0.12s var(--ease);
+  transition:
+    background-color 0.18s var(--ease),
+    transform 0.18s cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 0.2s var(--ease);
+}
+
+.primaryBtn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -130%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: skewX(-18deg);
+  transition: left 520ms cubic-bezier(0.23, 1, 0.32, 1);
+  pointer-events: none;
+}
+
+.primaryBtn svg {
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .primaryBtn:hover {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
+  transform: translateY(-1.5px);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.primaryBtn:hover::after {
+  left: 150%;
+}
+
+.primaryBtn:hover svg {
+  transform: translate(2.5px, -2.5px);
 }
 
 .primaryBtn:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 .secondaryBtn {
@@ -628,11 +743,20 @@
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.16s var(--ease);
+  transition:
+    background-color 0.18s var(--ease),
+    border-color 0.18s var(--ease),
+    transform 0.18s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .secondaryBtn:hover {
   background: var(--surface-subtle);
+  border-color: var(--text-muted);
+  transform: translateY(-1.5px);
+}
+
+.secondaryBtn:active {
+  transform: scale(0.97);
 }
 
 @media (max-width: 520px) {

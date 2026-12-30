@@ -171,20 +171,25 @@ export default function SiteFooter({
               Independent dining directory for Pune. Filter by locality,
               cuisine, and budget—and save favorites to your personal Eatlist.
             </p>
-            <div className={styles.statChips}>
-              <span className={styles.chip}>
-                <strong>4,698</strong> Spots
-              </span>
-              <span className={styles.chip}>
-                <strong>85+</strong> Localities
-              </span>
-              <span className={styles.chip}>
-                <strong>My Eatlist</strong> Saved Spots
-              </span>
+            <div className={styles.statChips} aria-label="Directory stats">
+              <div className={styles.chip}>
+                <strong className={styles.chipVal}>4,698</strong>
+                <span className={styles.chipLabel}>Spots</span>
+              </div>
+              <span className={styles.chipSep} aria-hidden="true" />
+              <div className={styles.chip}>
+                <strong className={styles.chipVal}>85+</strong>
+                <span className={styles.chipLabel}>Localities</span>
+              </div>
+              <span className={styles.chipSep} aria-hidden="true" />
+              <div className={styles.chip}>
+                <strong className={styles.chipVal}>My Eatlist</strong>
+                <span className={styles.chipLabel}>Saved</span>
+              </div>
             </div>
             <div className={styles.interactiveHint}>
               <span className={styles.pulseDot} aria-hidden="true" />
-              <span>Hover or click any floating dish to filter</span>
+              <span>Click any floating dish to filter</span>
             </div>
           </div>
 

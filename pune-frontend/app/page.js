@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft,
+  CaretDown,
   Heart,
   MagnifyingGlass,
   SlidersHorizontal,
@@ -24,6 +25,23 @@ import ThemeToggle from "../components/ThemeToggle";
 import { supabase } from "../lib/supabase";
 
 const SKELETON_COUNT = 12;
+
+const QUICK_SEARCH_CHIPS = [
+  { label: "Biryani", type: "search", value: "Biryani" },
+  { label: "Koregaon Park", type: "search", value: "Koregaon Park" },
+  { label: "Cafes", type: "search", value: "Cafe" },
+  { label: "North Indian", type: "search", value: "North Indian" },
+  { label: "4.5★+", type: "rating", value: "4.5" },
+];
+
+const POPULAR_CRAVINGS = [
+  "Biryani",
+  "Cafe",
+  "South Indian",
+  "Pizza",
+  "Desserts",
+  "Asian",
+];
 
 const normalizeRestaurant = (r) => ({
   _id: r.id,
@@ -58,6 +76,21 @@ export default function Home() {
 
   const [search, setSearch] = useState("");
   const [minRating, setMinRating] = useState("");
+  const searchInputRef = useRef(null);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (searchInputRef.current) {
+        e.preventDefault();
+        searchInputRef.current.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
   const [maxCost, setMaxCost] = useState("3000");
   const [sort, setSort] = useState("-rating");
 
@@ -616,34 +649,79 @@ export default function Home() {
           <section className={styles.hero}>
         <div className={styles.heroInner}>
           <div className={styles.heroCopy}>
-            <h1 className={styles.heroTitle}>Pune Dining Guide</h1>
+            <span className={styles.heroKicker}>
+              Pune · 4,698 Curated Spots
+            </span>
+            <h1 className={styles.heroTitle}>
+              Pune <em className={styles.heroAccent}>Dining</em> Guide
+            </h1>
             <p className={styles.heroSubtitle}>
-              Search 4,698 restaurants across Pune by neighborhood, rating, and budget for two.
+              Explore restaurants by neighborhood, rating, and budget for two.
             </p>
           </div>
 
-          <div className={styles.searchContainer}>
-            <span className={styles.searchIcon} aria-hidden="true">
-              <MagnifyingGlass size={18} weight="regular" />
-            </span>
-            <input
-              type="text"
-              className={styles.searchInput}
-              placeholder="Search restaurant, cuisine, or locality..."
-              aria-label="Search restaurants by name, cuisine, or locality"
-              value={search}
-              onChange={(e) => handleFilterChange(setSearch, e.target.value)}
-            />
-            {search && (
-              <button
-                type="button"
-                className={styles.searchClear}
-                onClick={() => handleFilterChange(setSearch, "")}
-                aria-label="Clear search"
-              >
-                <X size={15} weight="bold" />
-              </button>
-            )}
+          <div className={styles.searchColumn}>
+            <div className={styles.searchContainer}>
+              <span className={styles.searchIcon} aria-hidden="true">
+                <MagnifyingGlass size={18} weight="bold" />
+              </span>
+              <input
+                ref={searchInputRef}
+                type="text"
+                className={styles.searchInput}
+                placeholder="Search restaurant, cuisine, or locality..."
+                aria-label="Search restaurants by name, cuisine, or locality"
+                value={search}
+                onChange={(e) => handleFilterChange(setSearch, e.target.value)}
+              />
+              {search ? (
+                <button
+                  type="button"
+                  className={styles.searchClear}
+                  onClick={() => handleFilterChange(setSearch, "")}
+                  aria-label="Clear search"
+                >
+                  <X size={15} weight="bold" />
+                </button>
+              ) : (
+                <kbd className={styles.searchKbd} aria-hidden="true">
+                  /
+                </kbd>
+              )}
+            </div>
+
+            <div className={styles.quickChips} aria-label="Quick filters">
+              {QUICK_SEARCH_CHIPS.map((chip) => {
+                const isActive =
+                  chip.type === "rating"
+                    ? minRating === chip.value
+                    : search.trim().toLowerCase() === chip.value.toLowerCase();
+                return (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    className={`${styles.quickChip} ${
+                      isActive ? styles.quickChipActive : ""
+                    }`}
+                    onClick={() => {
+                      if (chip.type === "rating") {
+                        handleFilterChange(
+                          setMinRating,
+                          isActive ? "" : chip.value
+                        );
+                      } else {
+                        handleFilterChange(
+                          setSearch,
+                          isActive ? "" : chip.value
+                        );
+                      }
+                    }}
+                  >
+                    {chip.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>
@@ -652,7 +730,7 @@ export default function Home() {
         <aside className={styles.sidebar} aria-label="Restaurant filters">
           <div className={styles.sidebarHeader}>
             <h2 className={styles.sidebarTitle}>
-              <SlidersHorizontal size={16} weight="bold" aria-hidden="true" />
+              <SlidersHorizontal size={17} weight="bold" aria-hidden="true" />
               Filters
             </h2>
             {hasActiveFilters && (
@@ -670,18 +748,26 @@ export default function Home() {
             <label htmlFor="sort-select" className={styles.filterLabel}>
               Sort by
             </label>
-            <select
-              id="sort-select"
-              className={styles.select}
-              value={sort}
-              onChange={(e) => handleFilterChange(setSort, e.target.value)}
-            >
-              <option value="-rating">Rating: High to low</option>
-              <option value="rating">Rating: Low to high</option>
-              <option value="costForTwo">Cost: Low to high</option>
-              <option value="-costForTwo">Cost: High to low</option>
-              <option value="-votes">Most voted</option>
-            </select>
+            <div className={styles.selectWrap}>
+              <select
+                id="sort-select"
+                className={styles.select}
+                value={sort}
+                onChange={(e) => handleFilterChange(setSort, e.target.value)}
+              >
+                <option value="-rating">Rating: High to low</option>
+                <option value="rating">Rating: Low to high</option>
+                <option value="costForTwo">Cost: Low to high</option>
+                <option value="-costForTwo">Cost: High to low</option>
+                <option value="-votes">Most voted</option>
+              </select>
+              <CaretDown
+                size={14}
+                weight="bold"
+                className={styles.selectCaret}
+                aria-hidden="true"
+              />
+            </div>
           </div>
 
           <div className={styles.filterGroup}>
@@ -720,11 +806,40 @@ export default function Home() {
               max="3000"
               step="100"
               value={maxCost}
+              style={{
+                "--slider-pct": `${Math.round(
+                  ((Number(maxCost) - 200) / (3000 - 200)) * 100
+                )}%`,
+              }}
               onChange={(e) => handleFilterChange(setMaxCost, e.target.value)}
             />
             <div className={styles.sliderScale}>
               <span>₹200</span>
               <span>₹3,000+</span>
+            </div>
+          </div>
+
+          <div className={styles.filterGroup}>
+            <span className={styles.filterLabel}>Popular cravings</span>
+            <div className={styles.cravingChips} role="group" aria-label="Popular cravings">
+              {POPULAR_CRAVINGS.map((craving) => {
+                const isActive =
+                  search.trim().toLowerCase() === craving.toLowerCase();
+                return (
+                  <button
+                    key={craving}
+                    type="button"
+                    className={`${styles.cravingChip} ${
+                      isActive ? styles.cravingChipActive : ""
+                    }`}
+                    onClick={() =>
+                      handleFilterChange(setSearch, isActive ? "" : craving)
+                    }
+                  >
+                    {craving}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </aside>

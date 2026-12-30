@@ -34,9 +34,9 @@
   inset: 0;
   background-image: var(--hero-bg-image);
   background-size: cover;
-  background-position: center 24%;
+  background-position: var(--hero-bg-position, center 38%);
   background-repeat: no-repeat;
-  animation: heroBgBreathe 24s ease-in-out infinite alternate;
+  animation: heroBgBreathe 26s ease-in-out infinite alternate;
   will-change: transform;
 }
 
@@ -44,13 +44,18 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 68% 58% at 50% 34%, var(--hero-scrim-center), transparent 78%),
+    radial-gradient(
+      ellipse 72% 62% at 48% 34%,
+      var(--hero-scrim-center) 0%,
+      var(--hero-scrim-edge) 74%,
+      transparent 100%
+    ),
     linear-gradient(
       180deg,
       var(--hero-scrim-top) 0%,
-      transparent 28%,
-      transparent 66%,
-      var(--bg) 96%
+      transparent 22%,
+      transparent 58%,
+      var(--bg) 92%
     );
 }
 
@@ -431,6 +436,7 @@
   line-height: 1.05;
   max-width: 16ch;
   color: var(--text-primary);
+  text-shadow: var(--hero-text-shadow);
   margin-bottom: 16px;
 }
 
@@ -443,7 +449,9 @@
 .subtitle {
   font-size: clamp(0.98rem, 1.6vw, 1.08rem);
   line-height: 1.6;
-  color: var(--text-secondary);
+  color: var(--text-primary);
+  opacity: 0.88;
+  text-shadow: var(--hero-text-shadow);
   max-width: 520px;
   margin-bottom: 26px;
 }
@@ -581,14 +589,19 @@
 }
 
 .metaStrip {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: flex-start;
   flex-wrap: wrap;
-  gap: 12px 20px;
+  gap: 10px 16px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--hero-meta-bg);
+  border: 1px solid color-mix(in srgb, var(--border-strong) 75%, transparent);
+  backdrop-filter: blur(10px);
   font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--text-muted);
+  font-size: 0.76rem;
+  color: var(--text-secondary);
   margin-bottom: 0;
 }
 

@@ -158,24 +158,32 @@ export default function HeroLanding({ onBrowseAsGuest, onQuickFilter }) {
 
     let rafId = 0;
     let last = performance.now();
-    const SPEED_PX_PER_SEC = 38;
+    let pos = el.scrollLeft;
+    const SPEED_PX_PER_SEC = 44;
 
     const tick = (now) => {
       rafId = requestAnimationFrame(tick);
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;
 
       if (pausedRef.current || now < manualUntilRef.current || document.hidden) {
+        pos = el.scrollLeft;
         return;
       }
 
       const half = el.scrollWidth / 2;
       if (half <= 0) return;
 
-      el.scrollLeft += SPEED_PX_PER_SEC * dt;
-      if (el.scrollLeft >= half) {
-        el.scrollLeft -= half;
+      // Sync if the user scrolled manually via trackpad/wheel
+      if (Math.abs(el.scrollLeft - pos) > 3) {
+        pos = el.scrollLeft;
       }
+
+      pos += SPEED_PX_PER_SEC * dt;
+      if (pos >= half) {
+        pos -= half;
+      }
+      el.scrollLeft = pos;
     };
 
     rafId = requestAnimationFrame(tick);
@@ -327,12 +335,6 @@ export default function HeroLanding({ onBrowseAsGuest, onQuickFilter }) {
             pausedRef.current = true;
           }}
           onMouseLeave={() => {
-            pausedRef.current = false;
-          }}
-          onFocus={() => {
-            pausedRef.current = true;
-          }}
-          onBlur={() => {
             pausedRef.current = false;
           }}
           onTouchStart={() => {

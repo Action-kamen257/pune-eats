@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowRight, CaretLeft, CaretRight, Star } from "@phosphor-icons/react";
 import SiteFooter from "./SiteFooter";
@@ -67,13 +67,58 @@ const PREVIEW_CARDS = [
 
 export default function HeroLanding({ onBrowseAsGuest, onQuickFilter }) {
   const trackRef = useRef(null);
+  const pausedRef = useRef(false);
+  const manualUntilRef = useRef(0);
+
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    let rafId = 0;
+    let last = performance.now();
+    const SPEED_PX_PER_SEC = 38;
+
+    const tick = (now) => {
+      rafId = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+
+      if (pausedRef.current || now < manualUntilRef.current || document.hidden) {
+        return;
+      }
+
+      const half = el.scrollWidth / 2;
+      if (half <= 0) return;
+
+      el.scrollLeft += SPEED_PX_PER_SEC * dt;
+      if (el.scrollLeft >= half) {
+        el.scrollLeft -= half;
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, []);
 
   const scrollTrack = (direction) => {
     const el = trackRef.current;
     if (!el) return;
-    const step = Math.max(300, Math.round(el.clientWidth * 0.72));
+    const half = el.scrollWidth / 2;
+    if (direction < 0 && el.scrollLeft < 20 && half > 0) {
+      el.scrollLeft += half;
+    }
+    manualUntilRef.current = performance.now() + 550;
+    const step = Math.max(320, Math.round(el.clientWidth * 0.72));
     el.scrollBy({ left: direction * step, behavior: "smooth" });
   };
+
+  const loopCards = [...PREVIEW_CARDS, ...PREVIEW_CARDS];
   return (
     <div className={styles.page}>
       <header className={styles.nav}>
@@ -162,6 +207,24 @@ export default function HeroLanding({ onBrowseAsGuest, onQuickFilter }) {
         <section
           className={styles.previewWrap}
           aria-label="Featured Pune restaurants"
+          onMouseEnter={() => {
+            pausedRef.current = true;
+          }}
+          onMouseLeave={() => {
+            pausedRef.current = false;
+          }}
+          onFocus={() => {
+            pausedRef.current = true;
+          }}
+          onBlur={() => {
+            pausedRef.current = false;
+          }}
+          onTouchStart={() => {
+            pausedRef.current = true;
+          }}
+          onTouchEnd={() => {
+            pausedRef.current = false;
+          }}
         >
           <button
             type="button"
@@ -173,35 +236,42 @@ export default function HeroLanding({ onBrowseAsGuest, onQuickFilter }) {
           </button>
 
           <div ref={trackRef} className={styles.previewTrack}>
-            {PREVIEW_CARDS.map((card) => (
-              <button
-                key={card.name}
-                type="button"
-                className={styles.previewCard}
-                onClick={() =>
-                  onQuickFilter?.({ type: "search", value: card.name })
-                }
-                aria-label={`Explore ${card.name}`}
-              >
-                <img
-                  src={card.photo}
-                  alt={card.name}
-                  loading="lazy"
-                  decoding="async"
-                  className={styles.cardPhoto}
-                />
-                <div className={styles.cardInfo}>
-                  <div className={styles.cardTop}>
-                    <span className={styles.cardName}>{card.name}</span>
-                    <span className={styles.badge}>
-                      <Star size={11} weight="fill" aria-hidden="true" />
-                      {card.rating}
-                    </span>
+            {loopCards.map((card, idx) => {
+              const isClone = idx >= PREVIEW_CARDS.length;
+              return (
+                <button
+                  key={`${card.name}-${idx}`}
+                  type="button"
+                  tabIndex={isClone ? -1 : 0}
+                  aria-hidden={isClone || undefined}
+                  className={styles.previewCard}
+                  onClick={() =>
+                    onQuickFilter?.({ type: "search", value: card.name })
+                  }
+                  aria-label={isClone ? undefined : `Explore ${card.name}`}
+                >
+                  <div className={styles.cardPhotoWrap}>
+                    <img
+                      src={card.photo}
+                      alt={isClone ? "" : card.name}
+                      loading="lazy"
+                      decoding="async"
+                      className={styles.cardPhoto}
+                    />
                   </div>
-                  <div className={styles.cardLoc}>{card.meta}</div>
-                </div>
-              </button>
-            ))}
+                  <div className={styles.cardInfo}>
+                    <div className={styles.cardTop}>
+                      <span className={styles.cardName}>{card.name}</span>
+                      <span className={styles.badge}>
+                        <Star size={11} weight="fill" aria-hidden="true" />
+                        {card.rating}
+                      </span>
+                    </div>
+                    <div className={styles.cardLoc}>{card.meta}</div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
 
           <button

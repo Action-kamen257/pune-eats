@@ -273,30 +273,18 @@
   display: flex;
   gap: 18px;
   overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  padding: 6px 4px 12px;
+  padding: 18px 8px 22px;
   -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-width: none;
 }
 
 .previewTrack::-webkit-scrollbar {
-  height: 6px;
-}
-
-.previewTrack::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.previewTrack::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-  border-radius: 999px;
+  display: none;
 }
 
 .previewCard {
+  position: relative;
   flex: 0 0 320px;
-  scroll-snap-align: start;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
@@ -304,25 +292,38 @@
   text-align: left;
   padding: 0;
   cursor: pointer;
+  transform-origin: center center;
+  will-change: transform;
   transition:
-    border-color 0.18s var(--ease),
-    transform 0.18s var(--ease),
-    box-shadow 0.18s var(--ease);
+    border-color 220ms var(--ease),
+    transform 260ms cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 260ms var(--ease);
 }
 
-.previewCard:hover {
+.previewCard:hover,
+.previewCard:focus-visible {
+  z-index: 4;
   border-color: var(--accent-hover);
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-sm);
+  transform: translateY(-8px) scale(1.045);
+  box-shadow:
+    0 22px 42px rgba(0, 0, 0, 0.45),
+    0 0 0 1px color-mix(in srgb, var(--accent-hover) 40%, transparent);
 }
 
 .previewCard:active {
-  transform: scale(0.99);
+  transform: translateY(-4px) scale(1.02);
+}
+
+.cardPhotoWrap {
+  height: 152px;
+  width: 100%;
+  overflow: hidden;
+  background: var(--surface-subtle);
 }
 
 .scrollBtn {
   position: absolute;
-  top: 44%;
+  top: 46%;
   transform: translateY(-50%);
   width: 36px;
   height: 36px;
@@ -334,7 +335,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  z-index: 3;
+  z-index: 6;
   box-shadow: var(--shadow-sm);
   backdrop-filter: blur(6px);
   transition:
@@ -358,10 +359,16 @@
 }
 
 .cardPhoto {
-  height: 152px;
+  height: 100%;
   width: 100%;
   object-fit: cover;
   display: block;
+  transition: transform 360ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.previewCard:hover .cardPhoto,
+.previewCard:focus-visible .cardPhoto {
+  transform: scale(1.06);
 }
 
 .cardInfo {

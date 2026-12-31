@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft,
-  CaretDown,
   MagnifyingGlass,
   SlidersHorizontal,
   SignOut,
@@ -22,9 +21,18 @@ import HeroLanding from "../components/HeroLanding";
 import SiteFooter from "../components/SiteFooter";
 import LiquidHeart from "../components/LiquidHeart";
 import ThemeToggle from "../components/ThemeToggle";
+import SortSelect from "../components/SortSelect";
 import { supabase } from "../lib/supabase";
 
 const SKELETON_COUNT = 12;
+
+const SORT_OPTIONS = [
+  { value: "-rating", label: "Rating: High to low" },
+  { value: "rating", label: "Rating: Low to high" },
+  { value: "costForTwo", label: "Cost: Low to high" },
+  { value: "-costForTwo", label: "Cost: High to low" },
+  { value: "-votes", label: "Most voted" },
+];
 
 const QUICK_SEARCH_CHIPS = [
   { label: "Biryani", type: "search", value: "Biryani" },
@@ -522,8 +530,8 @@ export default function Home() {
             <img
               src="/ramen-hero.webp"
               alt=""
-              width={30}
-              height={30}
+              width={42}
+              height={42}
               className={styles.logoIcon}
             />
             <span>Pune Eats</span>
@@ -754,26 +762,13 @@ export default function Home() {
             <label htmlFor="sort-select" className={styles.filterLabel}>
               Sort by
             </label>
-            <div className={styles.selectWrap}>
-              <select
-                id="sort-select"
-                className={styles.select}
-                value={sort}
-                onChange={(e) => handleFilterChange(setSort, e.target.value)}
-              >
-                <option value="-rating">Rating: High to low</option>
-                <option value="rating">Rating: Low to high</option>
-                <option value="costForTwo">Cost: Low to high</option>
-                <option value="-costForTwo">Cost: High to low</option>
-                <option value="-votes">Most voted</option>
-              </select>
-              <CaretDown
-                size={14}
-                weight="bold"
-                className={styles.selectCaret}
-                aria-hidden="true"
-              />
-            </div>
+            <SortSelect
+              id="sort-select"
+              options={SORT_OPTIONS}
+              value={sort}
+              onChange={(val) => handleFilterChange(setSort, val)}
+              ariaLabel="Sort restaurants"
+            />
           </div>
 
           <div className={styles.filterGroup}>

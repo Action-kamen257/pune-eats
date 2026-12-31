@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, CaretLeft, CaretRight, Star } from "@phosphor-icons/react";
 import SiteFooter from "./SiteFooter";
 import ThemeToggle from "./ThemeToggle";
+import RamenBowlLogo from "./RamenBowlLogo";
 import styles from "./HeroLanding.module.css";
 
 const AMBIENT_MOTES = [
@@ -231,13 +232,7 @@ export default function HeroLanding({ onBrowseAsGuest, onQuickFilter }) {
       <header className={styles.nav}>
         <div className={styles.navInner}>
           <Link href="/" className={styles.brand}>
-            <img
-              src="/ramen-hero.webp"
-              alt=""
-              width={40}
-              height={40}
-              className={styles.brandIcon}
-            />
+            <RamenBowlLogo size={40} className={styles.brandIcon} />
             <span>Pune Eats</span>
           </Link>
 
@@ -267,75 +262,12 @@ export default function HeroLanding({ onBrowseAsGuest, onQuickFilter }) {
             <span className={styles.bowlRing} aria-hidden="true" />
             <span className={styles.bowlRipple} aria-hidden="true" />
             <span className={styles.bowlStage}>
-              <img
-                src="/ramen-hero-nosteam.webp"
+              <RamenBowlLogo
+                size={196}
                 alt="Pune Eats ramen emblem"
-                width={196}
-                height={196}
-                fetchPriority="high"
-                decoding="sync"
+                priority
                 className={styles.bowlImg}
               />
-              <svg
-                className={styles.bowlSteam}
-                viewBox="0 0 200 200"
-                aria-hidden="true"
-              >
-                <defs>
-                  <linearGradient id="ramenSteamFill" x1="0" y1="1" x2="0" y2="0">
-                    <stop offset="0%" stopColor="#fff7eb" stopOpacity="0.35" />
-                    <stop offset="35%" stopColor="#fff8ee" stopOpacity="0.96" />
-                    <stop offset="100%" stopColor="#ffffff" stopOpacity="0.88" />
-                  </linearGradient>
-                  <radialGradient id="noodleMist" cx="50%" cy="55%" r="50%">
-                    <stop offset="0%" stopColor="#fff6e6" stopOpacity="0.42" />
-                    <stop offset="100%" stopColor="#fff6e6" stopOpacity="0" />
-                  </radialGradient>
-                </defs>
-
-                {/* Soft warm heat mist right above the noodles */}
-                <ellipse
-                  cx="100"
-                  cy="102"
-                  rx="36"
-                  ry="12"
-                  fill="url(#noodleMist)"
-                  className={styles.steamMist}
-                />
-
-                {/* Wisp 1 (main center-left curl rising from noodles) */}
-                <g className={`${styles.steamWisp} ${styles.steamWisp1}`}>
-                  <path
-                    d="M92 104 C82 91, 98 79, 88 65 C79 52, 94 39, 90 27 C99 36, 93 50, 102 62 C111 75, 95 88, 101 102 Z"
-                    fill="url(#ramenSteamFill)"
-                    stroke="rgba(72, 38, 22, 0.34)"
-                    strokeWidth="1.6"
-                    strokeLinejoin="round"
-                  />
-                </g>
-
-                {/* Wisp 2 (right companion curl rising from noodles) */}
-                <g className={`${styles.steamWisp} ${styles.steamWisp2}`}>
-                  <path
-                    d="M112 106 C105 95, 118 85, 111 73 C105 63, 115 52, 112 43 C119 51, 115 62, 121 72 C127 83, 115 94, 119 104 Z"
-                    fill="url(#ramenSteamFill)"
-                    stroke="rgba(72, 38, 22, 0.3)"
-                    strokeWidth="1.4"
-                    strokeLinejoin="round"
-                  />
-                </g>
-
-                {/* Wisp 3 (soft back curl rising from left-center noodles) */}
-                <g className={`${styles.steamWisp} ${styles.steamWisp3}`}>
-                  <path
-                    d="M80 105 C74 95, 84 85, 78 74 C73 65, 82 55, 79 47 C85 55, 82 65, 87 74 C92 84, 83 94, 86 104 Z"
-                    fill="url(#ramenSteamFill)"
-                    stroke="rgba(72, 38, 22, 0.24)"
-                    strokeWidth="1.25"
-                    strokeLinejoin="round"
-                  />
-                </g>
-              </svg>
             </span>
             <span className={styles.bowlTip} aria-live="polite">
               {cravingHint || "Click for a surprise"}

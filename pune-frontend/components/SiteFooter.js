@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import Link from "next/link";
 import { ArrowUp, ArrowUpRight, ArrowRight } from "@phosphor-icons/react";
+import RamenBowlLogo from "./RamenBowlLogo";
 import styles from "./SiteFooter.module.css";
 
 const FOOD_TILES = [
@@ -158,13 +159,7 @@ export default function SiteFooter({
         <div className={styles.topGrid}>
           <div className={styles.brandCol}>
             <div className={styles.brandRow}>
-              <img
-                src="/ramen-hero.webp"
-                alt=""
-                width={52}
-                height={52}
-                className={styles.brandIcon}
-              />
+              <RamenBowlLogo size={52} className={styles.brandIcon} />
               <span className={styles.brandName}>Pune Eats</span>
             </div>
             <p className={styles.brandDesc}>

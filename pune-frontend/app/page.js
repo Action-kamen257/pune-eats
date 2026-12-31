@@ -24,6 +24,7 @@ import ThemeToggle from "../components/ThemeToggle";
 import SortSelect from "../components/SortSelect";
 import RatingSegmentedControl from "../components/RatingSegmentedControl";
 import BudgetSlider from "../components/BudgetSlider";
+import RamenBowlLogo from "../components/RamenBowlLogo";
 import { supabase } from "../lib/supabase";
 
 const SKELETON_COUNT = 12;
@@ -536,13 +537,7 @@ export default function Home() {
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <Link href="/" className={styles.logo}>
-            <img
-              src="/ramen-hero.webp"
-              alt=""
-              width={42}
-              height={42}
-              className={styles.logoIcon}
-            />
+            <RamenBowlLogo size={42} className={styles.logoIcon} />
             <span>Pune Eats</span>
           </Link>
 

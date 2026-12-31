@@ -1,0 +1,138 @@
+.bowl {
+  position: relative;
+  display: inline-block;
+  width: var(--bowl-size, 42px);
+  height: var(--bowl-size, 42px);
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  image-rendering: -webkit-optimize-contrast;
+}
+
+.steam {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  overflow: visible;
+  filter: drop-shadow(0 1px 4px rgba(255, 240, 214, 0.28));
+}
+
+.mist {
+  transform-origin: 100px 102px;
+  animation: steamMistPulse 3.2s ease-in-out infinite;
+}
+
+.wisp {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+}
+
+.wisp1 {
+  animation: ramenSteamRiseA 2.9s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+  animation-delay: -0.4s;
+}
+
+.wisp2 {
+  animation: ramenSteamRiseB 3.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+  animation-delay: -1.65s;
+}
+
+.wisp3 {
+  animation: ramenSteamRiseC 3.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+  animation-delay: -2.6s;
+}
+
+@keyframes steamMistPulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes ramenSteamRiseA {
+  0% {
+    opacity: 0;
+    transform: translate3d(0px, 12px, 0) scale(0.56, 0.62);
+  }
+  18% {
+    opacity: 0.94;
+    transform: translate3d(-2px, 2px, 0) scale(0.94, 1);
+  }
+  55% {
+    opacity: 0.82;
+    transform: translate3d(3px, -18px, 0) scale(1.05, 1.08);
+  }
+  84% {
+    opacity: 0.34;
+    transform: translate3d(-2px, -36px, 0) scale(0.95, 1.14);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(1px, -46px, 0) scale(0.84, 1.18);
+  }
+}
+
+@keyframes ramenSteamRiseB {
+  0% {
+    opacity: 0;
+    transform: translate3d(0px, 12px, 0) scale(0.52, 0.6);
+  }
+  20% {
+    opacity: 0.88;
+    transform: translate3d(2px, 1px, 0) scale(0.92, 0.98);
+  }
+  58% {
+    opacity: 0.74;
+    transform: translate3d(-3px, -19px, 0) scale(1.04, 1.08);
+  }
+  85% {
+    opacity: 0.28;
+    transform: translate3d(2px, -35px, 0) scale(0.92, 1.14);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-1px, -44px, 0) scale(0.8, 1.16);
+  }
+}
+
+@keyframes ramenSteamRiseC {
+  0% {
+    opacity: 0;
+    transform: translate3d(0px, 11px, 0) scale(0.5, 0.58);
+  }
+  22% {
+    opacity: 0.72;
+    transform: translate3d(-2px, 0px, 0) scale(0.88, 0.96);
+  }
+  60% {
+    opacity: 0.58;
+    transform: translate3d(3px, -20px, 0) scale(1.02, 1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-2px, -42px, 0) scale(0.78, 1.14);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mist,
+  .wisp {
+    animation: none;
+  }
+}

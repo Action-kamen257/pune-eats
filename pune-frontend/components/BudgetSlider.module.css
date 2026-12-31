@@ -1,0 +1,122 @@
+.wrap {
+  position: relative;
+  width: 100%;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  touch-action: pan-y;
+}
+
+.rail {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  overflow: hidden;
+  transition: height 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wrapDragging .rail {
+  height: 8px;
+}
+
+.fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--accent), var(--accent-hover));
+  transform-origin: left center;
+  transition: width 60ms linear;
+}
+
+.wrapDragging .fill {
+  transition: none;
+}
+
+.thumbAnchor {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 1;
+  transition: left 60ms linear;
+}
+
+.wrapDragging .thumbAnchor {
+  transition: none;
+}
+
+.thumb {
+  width: 19px;
+  height: 19px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2.5px solid var(--accent-hover);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 45%, rgba(0, 0, 0, 0.35));
+  will-change: transform;
+  transition:
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 160ms var(--ease);
+}
+
+.wrap:hover .thumb {
+  transform: scale(1.12);
+}
+
+.thumbDragging {
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--accent) 26%, transparent),
+    0 4px 16px color-mix(in srgb, var(--accent) 55%, rgba(0, 0, 0, 0.4));
+}
+
+.thumbSnap {
+  animation: sliderThumbSnap 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes sliderThumbSnap {
+  0% {
+    transform: scale(1.22, 0.86);
+  }
+  42% {
+    transform: scale(0.9, 1.1);
+  }
+  74% {
+    transform: scale(1.04, 0.97);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+.nativeInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: grab;
+  z-index: 2;
+  touch-action: pan-y;
+}
+
+.nativeInput:active {
+  cursor: grabbing;
+}
+
+.wrap:has(.nativeInput:focus-visible) .thumb {
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--accent) 32%, transparent),
+    0 2px 10px color-mix(in srgb, var(--accent) 45%, rgba(0, 0, 0, 0.35));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail,
+  .fill,
+  .thumbAnchor,
+  .thumb,
+  .thumbSnap {
+    transition: none;
+    animation: none;
+  }
+}

@@ -23,6 +23,7 @@ import LiquidHeart from "../components/LiquidHeart";
 import ThemeToggle from "../components/ThemeToggle";
 import SortSelect from "../components/SortSelect";
 import RatingSegmentedControl from "../components/RatingSegmentedControl";
+import BudgetSlider from "../components/BudgetSlider";
 import { supabase } from "../lib/supabase";
 
 const SKELETON_COUNT = 12;
@@ -800,20 +801,13 @@ export default function Home() {
                   : `Up to ₹${parseInt(maxCost, 10).toLocaleString()}`}
               </span>
             </div>
-            <input
+            <BudgetSlider
               id="cost-slider"
-              type="range"
-              className={styles.slider}
-              min="200"
-              max="3000"
-              step="100"
+              min={200}
+              max={3000}
+              step={100}
               value={maxCost}
-              style={{
-                "--slider-pct": `${Math.round(
-                  ((Number(maxCost) - 200) / (3000 - 200)) * 100
-                )}%`,
-              }}
-              onChange={(e) => handleFilterChange(setMaxCost, e.target.value)}
+              onChange={(val) => handleFilterChange(setMaxCost, val)}
             />
             <div className={styles.sliderScale}>
               <span>₹200</span>

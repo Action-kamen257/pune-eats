@@ -22,9 +22,17 @@ import SiteFooter from "../components/SiteFooter";
 import LiquidHeart from "../components/LiquidHeart";
 import ThemeToggle from "../components/ThemeToggle";
 import SortSelect from "../components/SortSelect";
+import RatingSegmentedControl from "../components/RatingSegmentedControl";
 import { supabase } from "../lib/supabase";
 
 const SKELETON_COUNT = 12;
+
+const RATING_OPTIONS = [
+  { value: "", label: "Any" },
+  { value: "3.0", label: "3.0+" },
+  { value: "4.0", label: "4.0+" },
+  { value: "4.5", label: "4.5+" },
+];
 
 const SORT_OPTIONS = [
   { value: "-rating", label: "Rating: High to low" },
@@ -773,19 +781,12 @@ export default function Home() {
 
           <div className={styles.filterGroup}>
             <span className={styles.filterLabel}>Minimum rating</span>
-            <div className={styles.ratingFilter} role="group" aria-label="Minimum rating">
-              {["", "3.0", "4.0", "4.5"].map((rate) => (
-                <button
-                  key={rate || "any"}
-                  type="button"
-                  className={`${styles.ratingBtn} ${minRating === rate ? styles.ratingBtnActive : ""
-                    }`}
-                  onClick={() => handleFilterChange(setMinRating, rate)}
-                >
-                  {rate === "" ? "Any" : `${rate}+`}
-                </button>
-              ))}
-            </div>
+            <RatingSegmentedControl
+              options={RATING_OPTIONS}
+              value={minRating}
+              onChange={(rate) => handleFilterChange(setMinRating, rate)}
+              ariaLabel="Minimum rating"
+            />
           </div>
 
           <div className={styles.filterGroup}>

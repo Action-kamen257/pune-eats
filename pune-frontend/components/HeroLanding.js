@@ -1,238 +1,139 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CaretLeft, CaretRight, Star } from "@phosphor-icons/react";
+import {
+  ArrowRight,
+  CaretLeft,
+  CaretRight,
+  MagnifyingGlass,
+  Star,
+} from "@phosphor-icons/react";
 import SiteFooter from "./SiteFooter";
 import ThemeToggle from "./ThemeToggle";
 import RamenBowlLogo from "./RamenBowlLogo";
 import styles from "./HeroLanding.module.css";
 
-const AMBIENT_MOTES = [
-  { left: "12%", size: 4, dur: "11s", delay: "0s" },
-  { left: "24%", size: 3, dur: "14s", delay: "-3s" },
-  { left: "37%", size: 5, dur: "13s", delay: "-6s" },
-  { left: "52%", size: 3, dur: "15s", delay: "-2s" },
-  { left: "66%", size: 4, dur: "12s", delay: "-8s" },
-  { left: "78%", size: 3, dur: "16s", delay: "-4s" },
-  { left: "88%", size: 4, dur: "13s", delay: "-10s" },
-  { left: "44%", size: 3, dur: "17s", delay: "-9s" },
+const EDITORIAL_LOCALITIES = [
+  "Koregaon Park",
+  "Baner",
+  "FC Road",
+  "Kalyani Nagar",
+  "Camp",
+  "Hinjawadi",
 ];
 
-const SURPRISE_CRAVINGS = [
-  "Biryani",
-  "North Indian",
-  "Cafe",
-  "South Indian",
-  "Chinese",
-  "Desserts",
-  "Pizza",
-  "Maharashtrian",
-];
-
-const PREVIEW_CARDS = [
-  {
-    name: "AB's - Absolute Barbecues",
-    rating: "4.9",
-    meta: "Hinjawadi · North Indian, Continental",
-    photo:
-      "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=640&h=400&q=80&fm=webp",
-  },
+const HERO_MOSAIC = [
   {
     name: "SP's Biryani House",
+    locality: "Sadashiv Peth",
     rating: "4.7",
-    meta: "Sadashiv Peth · Biryani, Mughlai",
+    cuisine: "Biryani, Mughlai",
     photo:
-      "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=640&h=400&q=80&fm=webp",
+      "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=900&h=1050&q=85&fm=webp",
+  },
+  {
+    name: "Malaka Spice",
+    locality: "Koregaon Park",
+    rating: "4.5",
+    cuisine: "Asian, Thai",
+    photo:
+      "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=720&h=520&q=85&fm=webp",
   },
   {
     name: "Cafe Paashh",
+    locality: "Kalyani Nagar",
     rating: "4.6",
-    meta: "Kalyani Nagar · Cafe, Healthy Food",
+    cuisine: "Cafe, Artisanal",
     photo:
-      "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=640&h=400&q=80&fm=webp",
+      "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=720&h=520&q=85&fm=webp",
+  },
+];
+
+const EDITORS_PICKS = [
+  {
+    name: "AB's - Absolute Barbecues",
+    rating: "4.9",
+    locality: "Hinjawadi",
+    cuisine: "North Indian, Continental",
+    cost: "₹1,400 for two",
+    photo:
+      "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=720&h=480&q=82&fm=webp",
   },
   {
     name: "Vaishali",
     rating: "4.6",
-    meta: "FC Road · South Indian, Street Food",
+    locality: "FC Road",
+    cuisine: "South Indian, Street Food",
+    cost: "₹500 for two",
     photo:
-      "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=640&h=400&q=80&fm=webp",
-  },
-  {
-    name: "Malaka Spice",
-    rating: "4.5",
-    meta: "Koregaon Park · Asian, Thai",
-    photo:
-      "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=640&h=400&q=80&fm=webp",
-  },
-  {
-    name: "German Bakery",
-    rating: "4.4",
-    meta: "Koregaon Park · Bakery, Cafe, Desserts",
-    photo:
-      "https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=640&h=400&q=80&fm=webp",
+      "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=720&h=480&q=82&fm=webp",
   },
   {
     name: "Kayani Bakery",
     rating: "4.7",
-    meta: "Camp · Bakery, Desserts",
+    locality: "Camp",
+    cuisine: "Bakery, Desserts",
+    cost: "₹350 for two",
     photo:
-      "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=640&h=400&q=80&fm=webp",
+      "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=720&h=480&q=82&fm=webp",
+  },
+  {
+    name: "German Bakery",
+    rating: "4.4",
+    locality: "Koregaon Park",
+    cuisine: "Bakery, Cafe, Desserts",
+    cost: "₹900 for two",
+    photo:
+      "https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=720&h=480&q=82&fm=webp",
   },
   {
     name: "Cafe Goodluck",
     rating: "4.5",
-    meta: "Deccan Gymkhana · Irani, Cafe, Fast Food",
+    locality: "Deccan Gymkhana",
+    cuisine: "Irani, Cafe, Fast Food",
+    cost: "₹600 for two",
     photo:
-      "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=640&h=400&q=80&fm=webp",
+      "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=720&h=480&q=82&fm=webp",
+  },
+  {
+    name: "SP's Biryani House",
+    rating: "4.7",
+    locality: "Sadashiv Peth",
+    cuisine: "Biryani, Mughlai",
+    cost: "₹850 for two",
+    photo:
+      "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=720&h=480&q=82&fm=webp",
   },
 ];
 
 export default function HeroLanding({ onBrowseAsGuest, onQuickFilter }) {
-  const pageRef = useRef(null);
+  const [query, setQuery] = useState("");
   const trackRef = useRef(null);
-  const bowlRef = useRef(null);
-  const pausedRef = useRef(false);
-  const manualUntilRef = useRef(0);
-  const [bowlBurst, setBowlBurst] = useState(false);
-  const [cravingHint, setCravingHint] = useState("");
 
-  const handlePagePointerMove = (e) => {
-    const el = pageRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    el.style.setProperty("--mx", `${x.toFixed(0)}px`);
-    el.style.setProperty("--my", `${y.toFixed(0)}px`);
-  };
-
-  const handleBowlPointerMove = (e) => {
-    const el = bowlRef.current;
-    if (!el) return;
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    const cleaned = query.trim();
+    if (cleaned) {
+      onQuickFilter?.({ type: "search", value: cleaned });
+    } else {
+      onBrowseAsGuest?.();
     }
-    const rect = el.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-    el.style.setProperty("--rx", `${(-ny * 12).toFixed(2)}deg`);
-    el.style.setProperty("--ry", `${(nx * 12).toFixed(2)}deg`);
-    el.style.setProperty("--tx", `${(nx * 7).toFixed(2)}px`);
-    el.style.setProperty("--ty", `${(ny * 7).toFixed(2)}px`);
   };
-
-  const handleBowlPointerLeave = () => {
-    const el = bowlRef.current;
-    if (!el) return;
-    el.style.setProperty("--rx", "0deg");
-    el.style.setProperty("--ry", "0deg");
-    el.style.setProperty("--tx", "0px");
-    el.style.setProperty("--ty", "0px");
-  };
-
-  const handleBowlClick = () => {
-    const pick =
-      SURPRISE_CRAVINGS[Math.floor(Math.random() * SURPRISE_CRAVINGS.length)];
-    setBowlBurst(true);
-    setCravingHint(`Serving ${pick}...`);
-    setTimeout(() => {
-      setBowlBurst(false);
-      onQuickFilter?.({ type: "search", value: pick });
-    }, 360);
-  };
-
-  useEffect(() => {
-    const el = trackRef.current;
-    if (!el) return;
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
-
-    let rafId = 0;
-    let last = performance.now();
-    let pos = el.scrollLeft;
-    const SPEED_PX_PER_SEC = 44;
-
-    const tick = (now) => {
-      rafId = requestAnimationFrame(tick);
-      const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
-      last = now;
-
-      if (pausedRef.current || now < manualUntilRef.current || document.hidden) {
-        pos = el.scrollLeft;
-        return;
-      }
-
-      const half = el.scrollWidth / 2;
-      if (half <= 0) return;
-
-      // Sync if the user scrolled manually via trackpad/wheel
-      if (Math.abs(el.scrollLeft - pos) > 3) {
-        pos = el.scrollLeft;
-      }
-
-      pos += SPEED_PX_PER_SEC * dt;
-      if (pos >= half) {
-        pos -= half;
-      }
-      el.scrollLeft = pos;
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, []);
 
   const scrollTrack = (direction) => {
     const el = trackRef.current;
     if (!el) return;
-    const half = el.scrollWidth / 2;
-    if (direction < 0 && el.scrollLeft < 20 && half > 0) {
-      el.scrollLeft += half;
-    }
-    manualUntilRef.current = performance.now() + 550;
     const step = Math.max(320, Math.round(el.clientWidth * 0.72));
     el.scrollBy({ left: direction * step, behavior: "smooth" });
   };
 
-  const loopCards = [...PREVIEW_CARDS, ...PREVIEW_CARDS];
   return (
-    <div
-      ref={pageRef}
-      className={styles.page}
-      onPointerMove={handlePagePointerMove}
-    >
-      <div className={styles.bgStage} aria-hidden="true">
-        <span className={styles.cursorGlow} />
-        <div className={styles.motes}>
-          {AMBIENT_MOTES.map((m, idx) => (
-            <span
-              key={idx}
-              className={styles.mote}
-              style={{
-                left: m.left,
-                width: `${m.size}px`,
-                height: `${m.size}px`,
-                animationDuration: m.dur,
-                animationDelay: m.delay,
-              }}
-            />
-          ))}
-        </div>
-      </div>
-
+    <div className={styles.page}>
       <header className={styles.nav}>
         <div className={styles.navInner}>
           <Link href="/" className={styles.brand}>
-            <RamenBowlLogo size={40} className={styles.brandIcon} />
+            <RamenBowlLogo size={36} className={styles.brandIcon} />
             <span>Pune Eats</span>
           </Link>
 
@@ -242,163 +143,204 @@ export default function HeroLanding({ onBrowseAsGuest, onQuickFilter }) {
               Sign in
             </Link>
             <Link href="/register" className={styles.btnPrimary}>
-              Get started
+              Create account
             </Link>
           </div>
         </div>
       </header>
 
-      <main className={styles.hero}>
-        <section className={styles.heroSplit} aria-label="Welcome to Pune Eats">
-          <button
-            ref={bowlRef}
-            type="button"
-            className={`${styles.bowlWrap} ${bowlBurst ? styles.bowlBurst : ""}`}
-            onPointerMove={handleBowlPointerMove}
-            onPointerLeave={handleBowlPointerLeave}
-            onClick={handleBowlClick}
-            aria-label="Surprise me with a random Pune cuisine"
-          >
-            <span className={styles.bowlRing} aria-hidden="true" />
-            <span className={styles.bowlRipple} aria-hidden="true" />
-            <span className={styles.bowlStage}>
-              <RamenBowlLogo
-                size={196}
-                alt="Pune Eats ramen emblem"
-                priority
-                className={styles.bowlImg}
-              />
-            </span>
-            <span className={styles.bowlTip} aria-live="polite">
-              {cravingHint || "Click for a surprise"}
-            </span>
-          </button>
+      <main className={styles.main}>
+        <section className={styles.cover} aria-label="Welcome to Pune Eats">
+          <div className={styles.coverCopy}>
+            <p className={styles.kicker}>Pune Dining Guide · 4,698 Places</p>
 
-          <div className={styles.heroCopy}>
             <h1 className={styles.title}>
-              Find your next great
-              <br />
-              meal in <em className={styles.accentWord}>Pune</em>.
+              Where Pune <em className={styles.titleItalic}>eats</em> tonight.
             </h1>
 
             <p className={styles.subtitle}>
-              Filter 4,698 restaurants by locality, cuisine, and budget—then heart
-              favorites into your personal Eatlist with your own ratings.
+              An independent directory of Pune&apos;s best restaurants, Irani
+              cafes, and late-night kitchens. Filter by neighborhood, rating,
+              and budget—then keep your own Eatlist.
             </p>
 
-            <div className={styles.ctaBlock}>
-              <div className={styles.ctas}>
-                <Link href="/login" className={styles.ctaMain}>
-                  <span>Sign in to explore</span>
-                  <ArrowRight size={17} weight="bold" aria-hidden="true" />
-                </Link>
-                <Link href="/register" className={styles.ctaSec}>
-                  Create free account
-                </Link>
-              </div>
+            <form
+              className={styles.searchForm}
+              onSubmit={handleSearchSubmit}
+              role="search"
+            >
+              <MagnifyingGlass
+                size={18}
+                weight="regular"
+                className={styles.searchIcon}
+                aria-hidden="true"
+              />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search Koregaon Park, Biryani, Vaishali..."
+                aria-label="Search Pune restaurants, cuisines, or localities"
+                className={styles.searchInput}
+              />
+              <button type="submit" className={styles.searchSubmit}>
+                Explore
+              </button>
+            </form>
 
+            <div className={styles.localityRow} aria-label="Popular neighborhoods">
+              <span className={styles.localityLabel}>Neighborhoods:</span>
+              {EDITORIAL_LOCALITIES.map((loc) => (
+                <button
+                  key={loc}
+                  type="button"
+                  className={styles.localityPill}
+                  onClick={() => onQuickFilter?.({ type: "search", value: loc })}
+                >
+                  {loc}
+                </button>
+              ))}
+            </div>
+
+            <div className={styles.actionRow}>
+              <Link href="/login" className={styles.ctaMain}>
+                <span>Sign in to save Eatlist</span>
+                <ArrowRight size={16} weight="bold" aria-hidden="true" />
+              </Link>
               {onBrowseAsGuest && (
                 <button
                   type="button"
                   onClick={onBrowseAsGuest}
-                  className={styles.guestLink}
+                  className={styles.ctaText}
                 >
-                  Or continue as guest
+                  Browse all 4,698 spots
                 </button>
               )}
             </div>
+          </div>
 
-            <div className={styles.metaStrip} aria-label="Directory highlights">
-              <div className={styles.statItem}>
-                <strong className={styles.statValue}>4,698</strong>
-                <span className={styles.statLabel}>Restaurants</span>
+          <div className={styles.mosaic} aria-label="Featured Pune dishes">
+            <button
+              type="button"
+              className={`${styles.mosaicTile} ${styles.mosaicPrimary}`}
+              onClick={() =>
+                onQuickFilter?.({ type: "search", value: HERO_MOSAIC[0].name })
+              }
+            >
+              <img
+                src={HERO_MOSAIC[0].photo}
+                alt={HERO_MOSAIC[0].name}
+                decoding="async"
+                className={styles.mosaicImg}
+              />
+              <div className={styles.mosaicCaption}>
+                <div className={styles.mosaicMeta}>
+                  <span>{HERO_MOSAIC[0].locality}</span>
+                  <span className={styles.mosaicRating}>
+                    <Star size={11} weight="fill" aria-hidden="true" />
+                    {HERO_MOSAIC[0].rating}
+                  </span>
+                </div>
+                <strong className={styles.mosaicTitle}>
+                  {HERO_MOSAIC[0].name}
+                </strong>
               </div>
-              <span className={styles.sep} aria-hidden="true" />
-              <div className={styles.statItem}>
-                <strong className={styles.statValue}>85+</strong>
-                <span className={styles.statLabel}>Localities</span>
-              </div>
-              <span className={styles.sep} aria-hidden="true" />
-              <div className={styles.statItem}>
-                <strong className={styles.statValue}>My Eatlist</strong>
-                <span className={styles.statLabel}>Favorites &amp; Ratings</span>
-              </div>
+            </button>
+
+            <div className={styles.mosaicStack}>
+              {HERO_MOSAIC.slice(1).map((item) => (
+                <button
+                  key={item.name}
+                  type="button"
+                  className={`${styles.mosaicTile} ${styles.mosaicSecondary}`}
+                  onClick={() =>
+                    onQuickFilter?.({ type: "search", value: item.name })
+                  }
+                >
+                  <img
+                    src={item.photo}
+                    alt={item.name}
+                    decoding="async"
+                    className={styles.mosaicImg}
+                  />
+                  <div className={styles.mosaicCaption}>
+                    <div className={styles.mosaicMeta}>
+                      <span>{item.locality}</span>
+                      <span className={styles.mosaicRating}>
+                        <Star size={11} weight="fill" aria-hidden="true" />
+                        {item.rating}
+                      </span>
+                    </div>
+                    <strong className={styles.mosaicTitle}>{item.name}</strong>
+                  </div>
+                </button>
+              ))}
             </div>
           </div>
         </section>
 
-        <section
-          className={styles.previewWrap}
-          aria-label="Featured Pune restaurants"
-          onMouseEnter={() => {
-            pausedRef.current = true;
-          }}
-          onMouseLeave={() => {
-            pausedRef.current = false;
-          }}
-          onTouchStart={() => {
-            pausedRef.current = true;
-          }}
-          onTouchEnd={() => {
-            pausedRef.current = false;
-          }}
-        >
-          <button
-            type="button"
-            className={`${styles.scrollBtn} ${styles.scrollBtnPrev}`}
-            onClick={() => scrollTrack(-1)}
-            aria-label="Scroll restaurants left"
-          >
-            <CaretLeft size={16} weight="bold" aria-hidden="true" />
-          </button>
+        <section className={styles.picksSection} aria-label="Editor's picks in Pune">
+          <div className={styles.picksHeader}>
+            <div>
+              <p className={styles.sectionKicker}>Curated Index</p>
+              <h2 className={styles.sectionTitle}>Editor&apos;s picks in Pune</h2>
+            </div>
 
-          <div ref={trackRef} className={styles.previewTrack}>
-            {loopCards.map((card, idx) => {
-              const isClone = idx >= PREVIEW_CARDS.length;
-              return (
-                <button
-                  key={`${card.name}-${idx}`}
-                  type="button"
-                  tabIndex={isClone ? -1 : 0}
-                  aria-hidden={isClone || undefined}
-                  className={styles.previewCard}
-                  onClick={() =>
-                    onQuickFilter?.({ type: "search", value: card.name })
-                  }
-                  aria-label={isClone ? undefined : `Explore ${card.name}`}
-                >
-                  <div className={styles.cardPhotoWrap}>
-                    <img
-                      src={card.photo}
-                      alt={isClone ? "" : card.name}
-                      loading="lazy"
-                      decoding="async"
-                      className={styles.cardPhoto}
-                    />
-                  </div>
-                  <div className={styles.cardInfo}>
-                    <div className={styles.cardTop}>
-                      <span className={styles.cardName}>{card.name}</span>
-                      <span className={styles.badge}>
-                        <Star size={11} weight="fill" aria-hidden="true" />
-                        {card.rating}
-                      </span>
-                    </div>
-                    <div className={styles.cardLoc}>{card.meta}</div>
-                  </div>
-                </button>
-              );
-            })}
+            <div className={styles.picksControls}>
+              <button
+                type="button"
+                className={styles.circleBtn}
+                onClick={() => scrollTrack(-1)}
+                aria-label="Scroll picks left"
+              >
+                <CaretLeft size={16} weight="bold" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className={styles.circleBtn}
+                onClick={() => scrollTrack(1)}
+                aria-label="Scroll picks right"
+              >
+                <CaretRight size={16} weight="bold" aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
-          <button
-            type="button"
-            className={`${styles.scrollBtn} ${styles.scrollBtnNext}`}
-            onClick={() => scrollTrack(1)}
-            aria-label="Scroll restaurants right"
-          >
-            <CaretRight size={16} weight="bold" aria-hidden="true" />
-          </button>
+          <div ref={trackRef} className={styles.picksTrack}>
+            {EDITORS_PICKS.map((card) => (
+              <button
+                key={card.name}
+                type="button"
+                className={styles.pickCard}
+                onClick={() =>
+                  onQuickFilter?.({ type: "search", value: card.name })
+                }
+              >
+                <div className={styles.pickPhotoWrap}>
+                  <img
+                    src={card.photo}
+                    alt={card.name}
+                    loading="lazy"
+                    decoding="async"
+                    className={styles.pickPhoto}
+                  />
+                </div>
+                <div className={styles.pickInfo}>
+                  <div className={styles.pickTop}>
+                    <span className={styles.pickName}>{card.name}</span>
+                    <span className={styles.pickRating}>
+                      <Star size={12} weight="fill" aria-hidden="true" />
+                      {card.rating}
+                    </span>
+                  </div>
+                  <p className={styles.pickSub}>
+                    {card.locality} · {card.cuisine}
+                  </p>
+                  <span className={styles.pickCost}>{card.cost}</span>
+                </div>
+              </button>
+            ))}
+          </div>
         </section>
       </main>
 

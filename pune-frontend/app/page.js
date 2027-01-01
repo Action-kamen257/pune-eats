@@ -655,301 +655,277 @@ export default function Home() {
       ) : (
         <>
           <section className={styles.hero}>
-        <div className={styles.heroInner}>
-          <div className={styles.heroCopy}>
-            <span className={styles.heroKicker}>
-              Pune · 4,698 Curated Spots
-            </span>
-            <h1 className={styles.heroTitle}>
-              Pune <em className={styles.heroAccent}>Dining</em> Guide
-            </h1>
-            <p className={styles.heroSubtitle}>
-              Explore restaurants by neighborhood, rating, and budget for two.
-            </p>
-          </div>
-
-          <div className={styles.searchColumn}>
-            <div
-              className={`${styles.searchContainer} ${
-                search ? styles.searchContainerExpanded : ""
-              }`}
-              onClick={() => searchInputRef.current?.focus()}
-            >
-              <span className={styles.searchIcon} aria-hidden="true">
-                <MagnifyingGlass size={18} weight="bold" />
-              </span>
-              <input
-                ref={searchInputRef}
-                type="text"
-                className={styles.searchInput}
-                placeholder="Search restaurant, cuisine, or locality..."
-                aria-label="Search restaurants by name, cuisine, or locality"
-                value={search}
-                onChange={(e) => handleFilterChange(setSearch, e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape") {
-                    e.currentTarget.blur();
-                  }
-                }}
-              />
-              {search ? (
-                <button
-                  type="button"
-                  className={styles.searchClear}
-                  onClick={() => handleFilterChange(setSearch, "")}
-                  aria-label="Clear search"
-                >
-                  <X size={15} weight="bold" />
-                </button>
-              ) : (
-                <kbd className={styles.searchKbd} aria-hidden="true">
-                  /
-                </kbd>
-              )}
-            </div>
-
-            <div className={styles.quickChips} aria-label="Quick filters">
-              {QUICK_SEARCH_CHIPS.map((chip) => {
-                const isActive =
-                  chip.type === "rating"
-                    ? minRating === chip.value
-                    : search.trim().toLowerCase() === chip.value.toLowerCase();
-                return (
-                  <button
-                    key={chip.label}
-                    type="button"
-                    className={`${styles.quickChip} ${
-                      isActive ? styles.quickChipActive : ""
-                    }`}
-                    onClick={() => {
-                      if (chip.type === "rating") {
-                        handleFilterChange(
-                          setMinRating,
-                          isActive ? "" : chip.value
-                        );
-                      } else {
-                        handleFilterChange(
-                          setSearch,
-                          isActive ? "" : chip.value
-                        );
-                      }
-                    }}
-                  >
-                    {chip.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div className={styles.main}>
-        <aside className={styles.sidebar} aria-label="Restaurant filters">
-          <div className={styles.sidebarHeader}>
-            <h2 className={styles.sidebarTitle}>
-              <SlidersHorizontal size={17} weight="bold" aria-hidden="true" />
-              Filters
-            </h2>
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={handleClearFilters}
-                className={styles.resetLink}
-              >
-                Reset
-              </button>
-            )}
-          </div>
-
-          <div className={styles.filterGroup}>
-            <label htmlFor="sort-select" className={styles.filterLabel}>
-              Sort by
-            </label>
-            <SortSelect
-              id="sort-select"
-              options={SORT_OPTIONS}
-              value={sort}
-              onChange={(val) => handleFilterChange(setSort, val)}
-              ariaLabel="Sort restaurants"
-            />
-          </div>
-
-          <div className={styles.filterGroup}>
-            <span className={styles.filterLabel}>Minimum rating</span>
-            <RatingSegmentedControl
-              options={RATING_OPTIONS}
-              value={minRating}
-              onChange={(rate) => handleFilterChange(setMinRating, rate)}
-              ariaLabel="Minimum rating"
-            />
-          </div>
-
-          <div className={styles.filterGroup}>
-            <div className={styles.filterLabelRow}>
-              <label htmlFor="cost-slider" className={styles.filterLabel}>
-                Budget for two
-              </label>
-              <span className={styles.sliderVal}>
-                {maxCost === "3000"
-                  ? "Any"
-                  : `Up to ₹${parseInt(maxCost, 10).toLocaleString()}`}
-              </span>
-            </div>
-            <BudgetSlider
-              id="cost-slider"
-              min={200}
-              max={3000}
-              step={100}
-              value={maxCost}
-              onChange={(val) => handleFilterChange(setMaxCost, val)}
-            />
-            <div className={styles.sliderScale}>
-              <span>₹200</span>
-              <span>₹3,000+</span>
-            </div>
-          </div>
-
-          <div className={styles.filterGroup}>
-            <span className={styles.filterLabel}>Popular cravings</span>
-            <div className={styles.cravingChips} role="group" aria-label="Popular cravings">
-              {POPULAR_CRAVINGS.map((craving) => {
-                const isActive =
-                  search.trim().toLowerCase() === craving.toLowerCase();
-                return (
-                  <button
-                    key={craving}
-                    type="button"
-                    className={`${styles.cravingChip} ${
-                      isActive ? styles.cravingChipActive : ""
-                    }`}
-                    onClick={() =>
-                      handleFilterChange(setSearch, isActive ? "" : craving)
-                    }
-                  >
-                    {craving}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </aside>
-
-        <main className={styles.content}>
-          <div className={styles.resultsMeta}>
-            <span className={styles.resultsCount}>
-              {loading ? (
-                "Updating results..."
-              ) : (
-                <>
-                  <strong>{total.toLocaleString()}</strong>{" "}
-                  {total === 1 ? "restaurant" : "restaurants"}
-                </>
-              )}
-            </span>
-            {!loading && pages > 1 && (
-              <span className={styles.pageIndicator}>
-                Page {page} of {pages}
-              </span>
-            )}
-          </div>
-
-          {loading ? (
-            <div className={styles.grid} aria-busy="true" aria-label="Loading restaurants">
-              {Array.from({ length: SKELETON_COUNT }).map((_, index) => (
-                <div key={index} className={styles.skeletonCard}>
-                  <div className={`${styles.skeletonLine} ${styles.skeletonTitle}`} />
-                  <div className={`${styles.skeletonLine} ${styles.skeletonShort}`} />
-                  <div className={`${styles.skeletonLine} ${styles.skeletonFull}`} />
-                  <div className={styles.skeletonFooter}>
-                    <div className={`${styles.skeletonLine} ${styles.skeletonShort}`} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : restaurants.length === 0 ? (
-            <div className={styles.noResults}>
-              <h3>No matching restaurants</h3>
-              <p>Try widening your budget, lowering the minimum rating, or clearing the search.</p>
-              <button
-                type="button"
-                onClick={handleClearFilters}
-                className={`${styles.btn} ${styles.btnPrimary}`}
-              >
-                Reset filters
-              </button>
-            </div>
-          ) : (
-            <>
-              <div className={styles.grid}>
-                {restaurants.map((restaurant) => (
-                  <RestaurantCard
-                    key={restaurant._id}
-                    restaurant={restaurant}
-                    isFavorite={Boolean(eatlistIds[restaurant._id])}
-                    userRating={userRatings[restaurant._id]}
-                    onToggleFavorite={handleToggleFavorite}
-                    onClick={() => setSelectedRestaurant(restaurant)}
-                  />
-                ))}
+            <div className={styles.heroInner}>
+              <div className={styles.heroCopy}>
+                <span className={styles.heroKicker}>
+                  Pune Dining Guide · {total ? total.toLocaleString() : "4,698"} Places
+                </span>
+                <h1 className={styles.heroTitle}>
+                  Explore <em className={styles.heroAccent}>Pune</em>
+                </h1>
               </div>
 
-              {pages > 1 && (
-                <nav className={styles.pagination} aria-label="Pagination">
+              <div
+                className={styles.searchContainer}
+                onClick={() => searchInputRef.current?.focus()}
+              >
+                <span className={styles.searchIcon} aria-hidden="true">
+                  <MagnifyingGlass size={17} weight="regular" />
+                </span>
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  className={styles.searchInput}
+                  placeholder="Search restaurant, cuisine, or locality..."
+                  aria-label="Search restaurants by name, cuisine, or locality"
+                  value={search}
+                  onChange={(e) => handleFilterChange(setSearch, e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") {
+                      e.currentTarget.blur();
+                    }
+                  }}
+                />
+                {search ? (
                   <button
                     type="button"
-                    className={styles.pageBtn}
-                    onClick={() => setPage(1)}
-                    disabled={page === 1}
-                    aria-label="First page"
+                    className={styles.searchClear}
+                    onClick={() => handleFilterChange(setSearch, "")}
+                    aria-label="Clear search"
                   >
-                    <CaretDoubleLeft size={14} weight="bold" />
+                    <X size={14} weight="bold" />
                   </button>
+                ) : (
+                  <kbd className={styles.searchKbd} aria-hidden="true">
+                    /
+                  </kbd>
+                )}
+              </div>
+            </div>
+          </section>
+
+          <section className={styles.filterRibbon} aria-label="Restaurant filters">
+            <div className={styles.filterRibbonInner}>
+              <div className={styles.filterControlsRow}>
+                <div className={styles.filterControlSort}>
+                  <SortSelect
+                    id="sort-select"
+                    options={SORT_OPTIONS}
+                    value={sort}
+                    onChange={(val) => handleFilterChange(setSort, val)}
+                    ariaLabel="Sort restaurants"
+                  />
+                </div>
+
+                <div className={styles.filterControlRating}>
+                  <span className={styles.inlineLabel}>Rating</span>
+                  <RatingSegmentedControl
+                    options={RATING_OPTIONS}
+                    value={minRating}
+                    onChange={(rate) => handleFilterChange(setMinRating, rate)}
+                    ariaLabel="Minimum rating"
+                  />
+                </div>
+
+                <div className={styles.filterControlBudget}>
+                  <div className={styles.budgetMeta}>
+                    <label htmlFor="cost-slider" className={styles.inlineLabel}>
+                      Budget for two
+                    </label>
+                    <span className={styles.sliderVal}>
+                      {maxCost === "3000"
+                        ? "Any"
+                        : `≤ ₹${parseInt(maxCost, 10).toLocaleString()}`}
+                    </span>
+                  </div>
+                  <BudgetSlider
+                    id="cost-slider"
+                    min={200}
+                    max={3000}
+                    step={100}
+                    value={maxCost}
+                    onChange={(val) => handleFilterChange(setMaxCost, val)}
+                  />
+                </div>
+
+                {hasActiveFilters && (
                   <button
                     type="button"
-                    className={styles.pageBtn}
-                    onClick={() => setPage(page - 1)}
-                    disabled={page === 1}
-                    aria-label="Previous page"
+                    onClick={handleClearFilters}
+                    className={styles.resetLink}
                   >
-                    <CaretLeft size={14} weight="bold" />
+                    Reset
                   </button>
-                  {getPageNumbers().map((num) => (
+                )}
+              </div>
+
+              <div className={styles.pillRow} role="group" aria-label="Quick filters and cravings">
+                {QUICK_SEARCH_CHIPS.map((chip) => {
+                  const isActive =
+                    chip.type === "rating"
+                      ? minRating === chip.value
+                      : search.trim().toLowerCase() === chip.value.toLowerCase();
+                  return (
                     <button
-                      key={num}
+                      key={chip.label}
                       type="button"
-                      className={`${styles.pageBtn} ${page === num ? styles.pageBtnActive : ""
-                        }`}
-                      onClick={() => setPage(num)}
-                      aria-current={page === num ? "page" : undefined}
+                      className={`${styles.filterPill} ${
+                        isActive ? styles.filterPillActive : ""
+                      }`}
+                      onClick={() => {
+                        if (chip.type === "rating") {
+                          handleFilterChange(
+                            setMinRating,
+                            isActive ? "" : chip.value
+                          );
+                        } else {
+                          handleFilterChange(
+                            setSearch,
+                            isActive ? "" : chip.value
+                          );
+                        }
+                      }}
                     >
-                      {num}
+                      {chip.label}
                     </button>
-                  ))}
-                  <button
-                    type="button"
-                    className={styles.pageBtn}
-                    onClick={() => setPage(page + 1)}
-                    disabled={page === pages}
-                    aria-label="Next page"
-                  >
-                    <CaretRight size={14} weight="bold" />
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.pageBtn}
-                    onClick={() => setPage(pages)}
-                    disabled={page === pages}
-                    aria-label="Last page"
-                  >
-                    <CaretDoubleRight size={14} weight="bold" />
-                  </button>
-                </nav>
+                  );
+                })}
+                {POPULAR_CRAVINGS.filter(
+                  (c) => !QUICK_SEARCH_CHIPS.some((q) => q.value.toLowerCase() === c.toLowerCase())
+                ).map((craving) => {
+                  const isActive =
+                    search.trim().toLowerCase() === craving.toLowerCase();
+                  return (
+                    <button
+                      key={craving}
+                      type="button"
+                      className={`${styles.filterPill} ${
+                        isActive ? styles.filterPillActive : ""
+                      }`}
+                      onClick={() =>
+                        handleFilterChange(setSearch, isActive ? "" : craving)
+                      }
+                    >
+                      {craving}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+
+          <main className={styles.main}>
+            <div className={styles.resultsMeta}>
+              <span className={styles.resultsCount}>
+                {loading ? (
+                  "Updating results..."
+                ) : (
+                  <>
+                    <strong>{total.toLocaleString()}</strong>{" "}
+                    {total === 1 ? "restaurant" : "restaurants"}
+                  </>
+                )}
+              </span>
+              {!loading && pages > 1 && (
+                <span className={styles.pageIndicator}>
+                  Page {page} of {pages}
+                </span>
               )}
-            </>
-          )}
-        </main>
-      </div>
+            </div>
+
+            {loading ? (
+              <div className={styles.grid} aria-busy="true" aria-label="Loading restaurants">
+                {Array.from({ length: SKELETON_COUNT }).map((_, index) => (
+                  <div key={index} className={styles.skeletonCard}>
+                    <div className={styles.skeletonPhoto} />
+                    <div className={`${styles.skeletonLine} ${styles.skeletonTitle}`} />
+                    <div className={`${styles.skeletonLine} ${styles.skeletonShort}`} />
+                  </div>
+                ))}
+              </div>
+            ) : restaurants.length === 0 ? (
+              <div className={styles.noResults}>
+                <h3>No matching restaurants</h3>
+                <p>Try widening your budget, lowering the minimum rating, or clearing the search.</p>
+                <button
+                  type="button"
+                  onClick={handleClearFilters}
+                  className={`${styles.btn} ${styles.btnPrimary}`}
+                >
+                  Reset filters
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className={styles.grid}>
+                  {restaurants.map((restaurant) => (
+                    <RestaurantCard
+                      key={restaurant._id}
+                      restaurant={restaurant}
+                      isFavorite={Boolean(eatlistIds[restaurant._id])}
+                      userRating={userRatings[restaurant._id]}
+                      onToggleFavorite={handleToggleFavorite}
+                      onClick={() => setSelectedRestaurant(restaurant)}
+                    />
+                  ))}
+                </div>
+
+                {pages > 1 && (
+                  <nav className={styles.pagination} aria-label="Pagination">
+                    <button
+                      type="button"
+                      className={styles.pageBtn}
+                      onClick={() => setPage(1)}
+                      disabled={page === 1}
+                      aria-label="First page"
+                    >
+                      <CaretDoubleLeft size={14} weight="bold" />
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.pageBtn}
+                      onClick={() => setPage(page - 1)}
+                      disabled={page === 1}
+                      aria-label="Previous page"
+                    >
+                      <CaretLeft size={14} weight="bold" />
+                    </button>
+                    {getPageNumbers().map((num) => (
+                      <button
+                        key={num}
+                        type="button"
+                        className={`${styles.pageBtn} ${
+                          page === num ? styles.pageBtnActive : ""
+                        }`}
+                        onClick={() => setPage(num)}
+                        aria-current={page === num ? "page" : undefined}
+                      >
+                        {num}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      className={styles.pageBtn}
+                      onClick={() => setPage(page + 1)}
+                      disabled={page === pages}
+                      aria-label="Next page"
+                    >
+                      <CaretRight size={14} weight="bold" />
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.pageBtn}
+                      onClick={() => setPage(pages)}
+                      disabled={page === pages}
+                      aria-label="Last page"
+                    >
+                      <CaretDoubleRight size={14} weight="bold" />
+                    </button>
+                  </nav>
+                )}
+              </>
+            )}
+          </main>
         </>
       )}
 

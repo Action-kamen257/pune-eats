@@ -13,7 +13,6 @@ import {
 import { getRestaurantPhotos } from "../lib/foodPhotos";
 import PeekRating from "./PeekRating";
 import LiquidHeart from "./LiquidHeart";
-import GlyphRevealText from "./ui/glyph-reveal-text";
 import styles from "./components.module.css";
 
 export default function RestaurantModal({
@@ -181,7 +180,7 @@ export default function RestaurantModal({
           <div className={styles.modalHeader}>
             <div className={styles.modalTitleRow}>
               <h2 id="restaurant-modal-title" className={styles.modalTitle}>
-                <GlyphRevealText text={name} baseDelay={30} stepDelay={45} />
+                {name}
               </h2>
               <button
                 type="button"
@@ -199,86 +198,44 @@ export default function RestaurantModal({
                   isFavorite ? "Saved in My Eatlist" : "Add to My Eatlist"
                 }
               >
-                <LiquidHeart size={19} filled={isFavorite} />
+                <LiquidHeart size={18} filled={isFavorite} />
                 <span>{isFavorite ? "Saved" : "Eatlist"}</span>
               </button>
             </div>
             <div className={styles.modalLocality}>
               <MapPin size={14} weight="regular" aria-hidden="true" />
-              <GlyphRevealText
-                text={locality || "Pune"}
-                baseDelay={120}
-                stepDelay={40}
-              />
+              <span>{locality || "Pune"}</span>
             </div>
           </div>
 
           <div className={styles.detailsGrid}>
             <div className={styles.detailItem}>
-              <span className={styles.detailLabel}>
-                <GlyphRevealText text="Rating" baseDelay={160} stepDelay={35} />
-              </span>
+              <span className={styles.detailLabel}>Rating</span>
               <span className={styles.detailValue}>
                 <Star size={14} weight="fill" aria-hidden="true" />
-                <GlyphRevealText
-                  text={ratingSummary}
-                  baseDelay={200}
-                  stepDelay={40}
-                />
+                <span>{ratingSummary}</span>
               </span>
             </div>
             <div className={styles.detailItem}>
-              <span className={styles.detailLabel}>
-                <GlyphRevealText
-                  text="Average cost"
-                  baseDelay={220}
-                  stepDelay={35}
-                />
-              </span>
+              <span className={styles.detailLabel}>Average cost</span>
+              <span className={styles.detailValue}>{costSummary}</span>
+            </div>
+            <div className={styles.detailItem}>
+              <span className={styles.detailLabel}>Cuisines</span>
               <span className={styles.detailValue}>
-                <GlyphRevealText
-                  text={costSummary}
-                  baseDelay={260}
-                  stepDelay={40}
-                />
+                {cuisines || "Not listed"}
               </span>
             </div>
             <div className={styles.detailItem}>
-              <span className={styles.detailLabel}>
-                <GlyphRevealText
-                  text="Cuisines"
-                  baseDelay={280}
-                  stepDelay={35}
-                />
-              </span>
-              <span className={styles.detailValue}>
-                <GlyphRevealText
-                  text={cuisines || "Not listed"}
-                  baseDelay={320}
-                  stepDelay={35}
-                />
-              </span>
-            </div>
-            <div className={styles.detailItem}>
-              <span className={styles.detailLabel}>
-                <GlyphRevealText text="Phone" baseDelay={340} stepDelay={35} />
-              </span>
+              <span className={styles.detailLabel}>Phone</span>
               <span className={styles.detailValue}>
                 {phone ? (
                   <>
                     <Phone size={14} weight="regular" aria-hidden="true" />
-                    <GlyphRevealText
-                      text={phone}
-                      baseDelay={380}
-                      stepDelay={35}
-                    />
+                    <span>{phone}</span>
                   </>
                 ) : (
-                  <GlyphRevealText
-                    text="Not listed"
-                    baseDelay={380}
-                    stepDelay={35}
-                  />
+                  "Not listed"
                 )}
               </span>
             </div>
@@ -287,20 +244,9 @@ export default function RestaurantModal({
           <div className={styles.modalRatingSection}>
             <div className={styles.modalRatingHeader}>
               <span className={styles.detailLabel}>
-                <GlyphRevealText
-                  key={
-                    hasUserRated
-                      ? `rated-${activeRating}`
-                      : `orig-${originalRating}`
-                  }
-                  text={
-                    hasUserRated
-                      ? `Your rating: ${activeRating.toFixed(1)} / 5.0`
-                      : `Original rating: ${originalRating.toFixed(1)} / 5.0`
-                  }
-                  baseDelay={hasUserRated ? 0 : 420}
-                  stepDelay={35}
-                />
+                {hasUserRated
+                  ? `Your rating: ${activeRating.toFixed(1)} / 5.0`
+                  : `Original rating: ${originalRating.toFixed(1)} / 5.0`}
               </span>
               {hasUserRated && (
                 <button
@@ -335,15 +281,15 @@ export default function RestaurantModal({
               step={0.1}
               shape="star"
               labels={["Poor", "Fair", "Good", "Great", "Superb"]}
-              activeColor="#ffb627"
-              idleColor="#52525b"
-              tipColor="#202023"
-              tipTextColor="#f5f5f5"
-              size={40}
+              activeColor="#d45531"
+              idleColor="#7d746a"
+              tipColor="#181512"
+              tipTextColor="#f3efea"
+              size={38}
               lift={8}
               magnify={1.15}
               riseDuration={320}
-              popScale={1.5}
+              popScale={1.4}
               showTip
               allowClear={false}
               readOnly={false}

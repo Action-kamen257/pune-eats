@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
 import { ArrowUp, ArrowUpRight } from "@phosphor-icons/react";
 import RamenBowlLogo from "./RamenBowlLogo";
@@ -14,12 +15,16 @@ const LOCALITIES = [
   "Kothrud",
 ];
 
+const WORDMARK_GROUPS = ["PUNE", "EATS"];
+
 export default function SiteFooter({
   user,
   onQuickFilter,
   onOpenEatlist,
   onLogout,
 }) {
+  const wordmarkRef = useRef(null);
+
   const triggerFilter = (action) => {
     onQuickFilter?.(action);
     if (typeof window !== "undefined") {
@@ -31,6 +36,16 @@ export default function SiteFooter({
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+  };
+
+  const handleWordmarkMove = (e) => {
+    const el = wordmarkRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    el.style.setProperty("--fx", `${x.toFixed(0)}px`);
+    el.style.setProperty("--fy", `${y.toFixed(0)}px`);
   };
 
   return (
@@ -46,6 +61,10 @@ export default function SiteFooter({
               Independent dining directory for Pune. Filter 4,698 places by
               locality, cuisine, and budget—and keep your own Eatlist.
             </p>
+            <div className={styles.liveTag}>
+              <span className={styles.liveDot} aria-hidden="true" />
+              <span>18.5204° N, 73.8567° E · Pune Index</span>
+            </div>
           </div>
 
           <div className={styles.navCol}>
@@ -170,9 +189,42 @@ export default function SiteFooter({
           </div>
         </div>
 
-        <div className={styles.wordmarkRow} aria-hidden="true">
-          <span className={styles.wordmark}>PUNE EATS</span>
+        <div className={styles.colophonBar}>
+          <span>ISSUE 01 · PUNE DINING ATLAS</span>
+          <span>4,698 KITCHENS · 85+ NEIGHBORHOODS</span>
+          <span>CLICK WORDMARK TO RISE</span>
         </div>
+
+        <button
+          ref={wordmarkRef}
+          type="button"
+          className={styles.wordmarkStage}
+          onPointerMove={handleWordmarkMove}
+          onClick={handleBackToTop}
+          aria-label="Pune Eats — scroll back to top"
+        >
+          <span className={styles.wordmarkGlow} aria-hidden="true" />
+          <span className={styles.wordmarkInner} aria-hidden="true">
+            {WORDMARK_GROUPS.map((word, wIdx) => (
+              <span
+                key={word}
+                className={`${styles.wordGroup} ${
+                  wIdx === 1 ? styles.wordGroupAccent : ""
+                }`}
+              >
+                {word.split("").map((char, cIdx) => (
+                  <span
+                    key={`${word}-${cIdx}`}
+                    className={styles.wordChar}
+                    style={{ "--char-i": wIdx * 5 + cIdx }}
+                  >
+                    {char}
+                  </span>
+                ))}
+              </span>
+            ))}
+          </span>
+        </button>
 
         <div className={styles.bottomBar}>
           <span>© 2026 Pune Eats · Crafted by Tushar</span>

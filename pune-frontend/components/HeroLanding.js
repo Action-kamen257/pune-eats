@@ -150,6 +150,12 @@ export default function HeroLanding({ onBrowseAsGuest, onQuickFilter }) {
       </header>
 
       <main className={styles.main}>
+        <div className={styles.issueBar} aria-hidden="true">
+          <span>ISSUE 01 · PUNE DINING ATLAS</span>
+          <span>18.52° N, 73.85° E</span>
+          <span>4,698 CURATED KITCHENS</span>
+        </div>
+
         <section className={styles.cover} aria-label="Welcome to Pune Eats">
           <div className={styles.coverCopy}>
             <p className={styles.kicker}>Pune Dining Guide · 4,698 Places</p>

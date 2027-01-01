@@ -25,8 +25,19 @@
   border-radius: var(--radius-card);
   background: var(--surface-subtle);
   border: 1px solid var(--border);
+  box-shadow: var(--shadow-xs);
   overflow: hidden;
   flex-shrink: 0;
+  transition:
+    transform 260ms var(--ease),
+    box-shadow 260ms var(--ease),
+    border-color 200ms var(--ease);
+}
+
+.card:hover .cardMedia {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
 }
 
 .slideImg {

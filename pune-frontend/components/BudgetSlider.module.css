@@ -1,7 +1,7 @@
 .wrap {
   position: relative;
   width: 100%;
-  height: 26px;
+  height: 24px;
   display: flex;
   align-items: center;
   touch-action: pan-y;
@@ -10,21 +10,21 @@
 .rail {
   position: relative;
   width: 100%;
-  height: 6px;
+  height: 4px;
   border-radius: 999px;
   background: var(--border-strong);
   overflow: hidden;
-  transition: height 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: height 150ms var(--ease);
 }
 
 .wrapDragging .rail {
-  height: 8px;
+  height: 6px;
 }
 
 .fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(to right, var(--accent), var(--accent-hover));
+  background: var(--accent);
   transform-origin: left center;
   transition: width 60ms linear;
 }
@@ -47,41 +47,39 @@
 }
 
 .thumb {
-  width: 19px;
-  height: 19px;
+  width: 16px;
+  height: 16px;
   border-radius: 999px;
-  background: #ffffff;
-  border: 2.5px solid var(--accent-hover);
-  box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 45%, rgba(0, 0, 0, 0.35));
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  box-shadow: var(--shadow-xs);
   will-change: transform;
   transition:
-    transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 160ms var(--ease);
+    transform 120ms var(--ease),
+    box-shadow 150ms var(--ease);
 }
 
 .wrap:hover .thumb {
-  transform: scale(1.12);
+  transform: scale(1.1);
 }
 
 .thumbDragging {
-  box-shadow:
-    0 0 0 5px color-mix(in srgb, var(--accent) 26%, transparent),
-    0 4px 16px color-mix(in srgb, var(--accent) 55%, rgba(0, 0, 0, 0.4));
+  box-shadow: 0 0 0 4px var(--accent-soft);
 }
 
 .thumbSnap {
-  animation: sliderThumbSnap 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: sliderThumbSnap 320ms var(--ease);
 }
 
 @keyframes sliderThumbSnap {
   0% {
-    transform: scale(1.22, 0.86);
+    transform: scale(1.2, 0.88);
   }
-  42% {
-    transform: scale(0.9, 1.1);
+  44% {
+    transform: scale(0.92, 1.08);
   }
   74% {
-    transform: scale(1.04, 0.97);
+    transform: scale(1.03, 0.98);
   }
   100% {
     transform: scale(1, 1);
@@ -105,9 +103,7 @@
 }
 
 .wrap:has(.nativeInput:focus-visible) .thumb {
-  box-shadow:
-    0 0 0 4px color-mix(in srgb, var(--accent) 32%, transparent),
-    0 2px 10px color-mix(in srgb, var(--accent) 45%, rgba(0, 0, 0, 0.35));
+  box-shadow: 0 0 0 4px var(--accent-soft);
 }
 
 @media (prefers-reduced-motion: reduce) {

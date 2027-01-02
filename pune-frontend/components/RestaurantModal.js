@@ -5,12 +5,14 @@ import {
   ArrowUpRight,
   CaretLeft,
   CaretRight,
+  ForkKnife,
   MapPin,
   Phone,
   Star,
   X,
 } from "@phosphor-icons/react";
 import { getRestaurantPhotos } from "../lib/foodPhotos";
+import { getMustOrderDish, getRestaurantMenu } from "../lib/restaurantMenus";
 import PeekRating from "./PeekRating";
 import LiquidHeart from "./LiquidHeart";
 import styles from "./components.module.css";
@@ -28,11 +30,22 @@ export default function RestaurantModal({
     () => (restaurant ? getRestaurantPhotos(restaurant, 4) : []),
     [restaurant]
   );
+  const menuSections = useMemo(
+    () => (restaurant ? getRestaurantMenu(restaurant) : []),
+    [restaurant]
+  );
+  const mustOrder = useMemo(
+    () => (restaurant ? getMustOrderDish(restaurant) : null),
+    [restaurant]
+  );
+
   const [slideIndex, setSlideIndex] = useState(0);
   const [mediaPaused, setMediaPaused] = useState(false);
+  const [activeTab, setActiveTab] = useState("overview");
 
   useEffect(() => {
     setSlideIndex(0);
+    setActiveTab("overview");
   }, [restaurant?.id, restaurant?.name]);
 
   useEffect(() => {
@@ -90,6 +103,8 @@ export default function RestaurantModal({
   const handleNext = () => {
     setSlideIndex((prev) => (prev + 1) % photos.length);
   };
+
+  const totalDishes = menuSections.reduce((acc, s) => acc + s.items.length, 0);
 
   return (
     <div
@@ -206,97 +221,181 @@ export default function RestaurantModal({
               <MapPin size={14} weight="regular" aria-hidden="true" />
               <span>{locality || "Pune"}</span>
             </div>
-          </div>
 
-          <div className={styles.detailsGrid}>
-            <div className={styles.detailItem}>
-              <span className={styles.detailLabel}>Rating</span>
-              <span className={styles.detailValue}>
-                <Star size={14} weight="fill" aria-hidden="true" />
-                <span>{ratingSummary}</span>
-              </span>
-            </div>
-            <div className={styles.detailItem}>
-              <span className={styles.detailLabel}>Average cost</span>
-              <span className={styles.detailValue}>{costSummary}</span>
-            </div>
-            <div className={styles.detailItem}>
-              <span className={styles.detailLabel}>Cuisines</span>
-              <span className={styles.detailValue}>
-                {cuisines || "Not listed"}
-              </span>
-            </div>
-            <div className={styles.detailItem}>
-              <span className={styles.detailLabel}>Phone</span>
-              <span className={styles.detailValue}>
-                {phone ? (
-                  <>
-                    <Phone size={14} weight="regular" aria-hidden="true" />
-                    <span>{phone}</span>
-                  </>
-                ) : (
-                  "Not listed"
-                )}
-              </span>
+            <div className={styles.modalTabs} role="tablist" aria-label="Restaurant sections">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "overview"}
+                className={`${styles.modalTab} ${
+                  activeTab === "overview" ? styles.modalTabActive : ""
+                }`}
+                onClick={() => setActiveTab("overview")}
+              >
+                Overview
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "menu"}
+                className={`${styles.modalTab} ${
+                  activeTab === "menu" ? styles.modalTabActive : ""
+                }`}
+                onClick={() => setActiveTab("menu")}
+              >
+                <ForkKnife size={14} weight="bold" aria-hidden="true" />
+                <span>Menu</span>
+                <span className={styles.tabCount}>{totalDishes}</span>
+              </button>
             </div>
           </div>
 
-          <div className={styles.modalRatingSection}>
-            <div className={styles.modalRatingHeader}>
-              <span className={styles.detailLabel}>
-                {hasUserRated
-                  ? `Your rating: ${activeRating.toFixed(1)} / 5.0`
-                  : `Original rating: ${originalRating.toFixed(1)} / 5.0`}
-              </span>
-              {hasUserRated && (
+          {activeTab === "overview" ? (
+            <>
+              {mustOrder && (
                 <button
                   type="button"
-                  className={styles.undoBtn}
-                  onClick={() => onUndoRate?.()}
-                  aria-label={`Undo your rating for ${name}`}
-                  title="Undo your rating"
+                  className={styles.mustOrderBar}
+                  onClick={() => setActiveTab("menu")}
                 >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className={styles.undoIcon}
-                    aria-hidden="true"
-                  >
-                    <path d="M9 14 4 9l5-5" />
-                    <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" />
-                  </svg>
+                  <div className={styles.mustOrderCopy}>
+                    <span className={styles.mustOrderKicker}>Must-Order Dish</span>
+                    <strong className={styles.mustOrderName}>
+                      {mustOrder.name} · ₹{mustOrder.price}
+                    </strong>
+                  </div>
+                  <span className={styles.mustOrderAction}>Full menu →</span>
                 </button>
               )}
+
+              <div className={styles.detailsGrid}>
+                <div className={styles.detailItem}>
+                  <span className={styles.detailLabel}>Rating</span>
+                  <span className={styles.detailValue}>
+                    <Star size={14} weight="fill" aria-hidden="true" />
+                    <span>{ratingSummary}</span>
+                  </span>
+                </div>
+                <div className={styles.detailItem}>
+                  <span className={styles.detailLabel}>Average cost</span>
+                  <span className={styles.detailValue}>{costSummary}</span>
+                </div>
+                <div className={styles.detailItem}>
+                  <span className={styles.detailLabel}>Cuisines</span>
+                  <span className={styles.detailValue}>
+                    {cuisines || "Not listed"}
+                  </span>
+                </div>
+                <div className={styles.detailItem}>
+                  <span className={styles.detailLabel}>Phone</span>
+                  <span className={styles.detailValue}>
+                    {phone ? (
+                      <>
+                        <Phone size={14} weight="regular" aria-hidden="true" />
+                        <span>{phone}</span>
+                      </>
+                    ) : (
+                      "Not listed"
+                    )}
+                  </span>
+                </div>
+              </div>
+
+              <div className={styles.modalRatingSection}>
+                <div className={styles.modalRatingHeader}>
+                  <span className={styles.detailLabel}>
+                    {hasUserRated
+                      ? `Your rating: ${activeRating.toFixed(1)} / 5.0`
+                      : `Original rating: ${originalRating.toFixed(1)} / 5.0`}
+                  </span>
+                  {hasUserRated && (
+                    <button
+                      type="button"
+                      className={styles.undoBtn}
+                      onClick={() => onUndoRate?.()}
+                      aria-label={`Undo your rating for ${name}`}
+                      title="Undo your rating"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className={styles.undoIcon}
+                        aria-hidden="true"
+                      >
+                        <path d="M9 14 4 9l5-5" />
+                        <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" />
+                      </svg>
+                    </button>
+                  )}
+                </div>
+                <PeekRating
+                  value={activeRating}
+                  count={5}
+                  step={0.1}
+                  shape="star"
+                  labels={["Poor", "Fair", "Good", "Great", "Superb"]}
+                  activeColor="#c9a45c"
+                  idleColor="#6f7a72"
+                  tipColor="#161e19"
+                  tipTextColor="#edebe4"
+                  size={38}
+                  lift={8}
+                  magnify={1.15}
+                  riseDuration={320}
+                  popScale={1.4}
+                  showTip
+                  allowClear={false}
+                  readOnly={false}
+                  ariaLabel={`Rate ${name}`}
+                  onChange={(val) => onRate?.(val)}
+                />
+              </div>
+            </>
+          ) : (
+            <div className={styles.menuPanel}>
+              {menuSections.map((group) => (
+                <section key={group.section} className={styles.menuSection}>
+                  <h3 className={styles.menuSectionTitle}>{group.section}</h3>
+                  <ul className={styles.menuList}>
+                    {group.items.map((dish) => (
+                      <li key={dish.name} className={styles.menuItem}>
+                        <div className={styles.menuItemMain}>
+                          <div className={styles.menuItemHead}>
+                            <span
+                              className={`${styles.dietDot} ${
+                                dish.veg ? styles.dietVeg : styles.dietNonVeg
+                              }`}
+                              title={dish.veg ? "Vegetarian" : "Non-vegetarian"}
+                              aria-label={
+                                dish.veg ? "Vegetarian" : "Non-vegetarian"
+                              }
+                            />
+                            <span className={styles.dishName}>{dish.name}</span>
+                            {dish.signature && (
+                              <span className={styles.sigTag}>Signature</span>
+                            )}
+                          </div>
+                          <p className={styles.dishDesc}>{dish.desc}</p>
+                        </div>
+                        <span className={styles.dishPrice}>₹{dish.price}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+              <p className={styles.menuNote}>
+                Indicative Pune dining menu · prices reflect average meal cost
+                for two.
+              </p>
             </div>
-            <PeekRating
-              value={activeRating}
-              count={5}
-              step={0.1}
-              shape="star"
-              labels={["Poor", "Fair", "Good", "Great", "Superb"]}
-              activeColor="#d45531"
-              idleColor="#7d746a"
-              tipColor="#181512"
-              tipTextColor="#f3efea"
-              size={38}
-              lift={8}
-              magnify={1.15}
-              riseDuration={320}
-              popScale={1.4}
-              showTip
-              allowClear={false}
-              readOnly={false}
-              ariaLabel={`Rate ${name}`}
-              onChange={(val) => onRate?.(val)}
-            />
-          </div>
+          )}
 
           <div className={styles.actionRow}>
             {webLink && (

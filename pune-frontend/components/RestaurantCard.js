@@ -8,13 +8,17 @@ import styles from "./components.module.css";
 
 export default function RestaurantCard({
   restaurant,
+  photos: photosProp,
   isFavorite = false,
   userRating,
   onToggleFavorite,
   onClick,
 }) {
   const { name, locality, rating, votes, cuisines, costForTwo } = restaurant;
-  const photos = useMemo(() => getRestaurantPhotos(restaurant, 4), [restaurant]);
+  const photos = useMemo(
+    () => photosProp || getRestaurantPhotos(restaurant, 4),
+    [photosProp, restaurant]
+  );
 
   const [slideIndex, setSlideIndex] = useState(0);
   const [hovered, setHovered] = useState(false);

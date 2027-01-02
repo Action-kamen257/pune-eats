@@ -1,54 +1,69 @@
 :root,
 html[data-theme="light"] {
-  /* Light Mode — Editorial Food Magazine (Warm Cream + Deep Ink + Deep Chili-Terracotta) */
-  --bg: #faf7f2;
-  --surface: #ffffff;
-  --surface-subtle: #f2ece3;
-  --surface-hover: #eae2d6;
-  --border: #e5ddd1;
-  --border-strong: #cfc4b4;
+  /* Light Mode — 01 · Forest & Stone (Warm Sage-Oat Parchment + Deep Pine Ink + Botanical Forest Green) */
+  --bg: #eae8df;
+  --band-warm: rgba(219, 217, 206, 0.56);
+  --surface: #f4f2eb;
+  --surface-subtle: #e0ddd3;
+  --surface-hover: #d5d1c5;
+  --border: #ccc8ba;
+  --border-strong: #b2ae9e;
 
-  --text-primary: #171411;
-  --text-secondary: #564e45;
-  --text-muted: #847a6e;
+  --text-primary: #161e19;
+  --text-secondary: #48544c;
+  --text-muted: #707b73;
 
-  /* Single restrained accent: Deep Chili-Terracotta */
-  --accent: #b83b1d;
-  --accent-hover: #9e2f15;
-  --accent-soft: rgba(184, 59, 29, 0.1);
-  --accent-foreground: #faf7f2;
+  /* Single restrained accent: Deep Botanical Forest Green + Antique Brass stars */
+  --accent: #1e4d36;
+  --accent-hover: #163b29;
+  --accent-soft: rgba(30, 77, 54, 0.11);
+  --accent-foreground: #f4f2eb;
+  --star-accent: #9c7a3c;
+
+  /* Vintage Culinary Line-Art Menu Paper Tokens (Light) */
+  --menu-ink: rgba(22, 30, 25, 0.08);
+  --menu-ink-fine: rgba(22, 30, 25, 0.05);
+  --menu-ink-accent: rgba(30, 77, 54, 0.17);
+  --menu-ornament: rgba(156, 122, 60, 0.18);
+
+  /* Dual-Mode Footer Tokens (Light — Calm Warm Sage-Stone) */
+  --footer-bg: #dedbd0;
+  --footer-border: #c5c1b3;
+  --footer-text: #161e19;
+  --footer-secondary: #48544c;
+  --footer-muted: #6c776f;
+  --footer-accent: #1e4d36;
 
   /* Tactile background lighting & grain tokens (Light) */
-  --bg-glow-1: rgba(184, 59, 29, 0.075);
-  --bg-glow-2: rgba(202, 138, 64, 0.085);
-  --bg-grid: rgba(23, 20, 17, 0.036);
-  --grain-opacity: 0.042;
+  --bg-glow-1: rgba(30, 77, 54, 0.055);
+  --bg-glow-2: rgba(156, 122, 60, 0.06);
+  --grain-opacity: 0.04;
 
   /* Semantic states */
-  --success: #1f6f43;
-  --success-soft: rgba(31, 111, 67, 0.1);
-  --danger: #b42318;
-  --danger-soft: rgba(180, 35, 24, 0.09);
+  --success: #1e5f3d;
+  --success-soft: rgba(30, 95, 61, 0.11);
+  --danger: #9e2a2b;
+  --danger-soft: rgba(158, 42, 43, 0.1);
 
-  /* Warm tinted minimal elevation */
-  --shadow-xs: 0 1px 2px rgba(23, 20, 17, 0.05);
-  --shadow-sm: 0 8px 24px rgba(23, 20, 17, 0.08);
-  --shadow-hover: 0 14px 32px rgba(23, 20, 17, 0.12);
-  --shadow-modal: 0 28px 68px rgba(23, 20, 17, 0.2);
+  /* Tinted minimal elevation */
+  --shadow-xs: 0 1px 2px rgba(22, 30, 25, 0.06);
+  --shadow-sm: 0 8px 24px rgba(22, 30, 25, 0.08);
+  --shadow-hover: 0 14px 32px rgba(22, 30, 25, 0.13);
+  --shadow-modal: 0 28px 68px rgba(22, 30, 25, 0.22);
 
   /* Clean opaque/hairline surface tokens for shared controls */
-  --glass-bg: rgba(250, 247, 242, 0.92);
-  --glass-bg-strong: #ffffff;
-  --glass-bg-subtle: #f2ece3;
-  --glass-border-outer: #e5ddd1;
+  --glass-bg: rgba(234, 232, 223, 0.92);
+  --glass-bg-strong: #f4f2eb;
+  --glass-bg-subtle: #e0ddd3;
+  --glass-border-outer: #ccc8ba;
   --glass-highlight: transparent;
-  --glass-shadow: 0 10px 30px rgba(23, 20, 17, 0.09);
+  --glass-shadow: 0 10px 30px rgba(22, 30, 25, 0.09);
   --glass-blur: blur(10px);
 
-  /* Locked shape & typography tokens */
-  --radius-control: 8px;
-  --radius-card: 12px;
-  --radius-pill: 999px;
+  /* Locked architectural editorial geometry (sharp gallery print corners, no puffy SaaS pills) */
+  --radius-control: 4px;
+  --radius-card: 4px;
+  --radius-pill: 4px;
   --font-display: var(--font-display-loaded), Georgia, "Times New Roman", serif;
   --font-sans: var(--font-sans-loaded), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: var(--font-sans-loaded), ui-sans-serif, system-ui, sans-serif;
@@ -64,43 +79,58 @@ html[data-theme="light"] {
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    /* Dark Mode — Late-Night Izakaya / Supper Club (Rich Obsidian + Warm Parchment + Muted Ember) */
-    --bg: #0e0d0c;
-    --surface: #171513;
-    --surface-subtle: #201d1a;
-    --surface-hover: #2a2622;
-    --border: #2b2723;
-    --border-strong: #3f3932;
+    /* Dark Mode — 01 · Forest & Stone (Deep Pine-Obsidian + Warm Mist + Muted Sage Emerald) */
+    --bg: #0d110f;
+    --band-warm: rgba(20, 26, 22, 0.62);
+    --surface: #141a16;
+    --surface-subtle: #1c241f;
+    --surface-hover: #253029;
+    --border: #26312a;
+    --border-strong: #37463d;
 
-    --text-primary: #f3efea;
-    --text-secondary: #b6ada2;
-    --text-muted: #7f766c;
+    --text-primary: #edebe4;
+    --text-secondary: #a9b2aa;
+    --text-muted: #768178;
 
-    --accent: #d45531;
-    --accent-hover: #e06844;
-    --accent-soft: rgba(212, 85, 49, 0.16);
-    --accent-foreground: #0e0d0c;
+    --accent: #4d9a72;
+    --accent-hover: #5eb085;
+    --accent-soft: rgba(77, 154, 114, 0.16);
+    --accent-foreground: #0d110f;
+    --star-accent: #c9a45c;
 
-    /* Tactile candlelight & dark lacquer grain tokens (Dark) */
-    --bg-glow-1: rgba(212, 85, 49, 0.12);
-    --bg-glow-2: rgba(180, 114, 46, 0.08);
-    --bg-grid: rgba(243, 239, 234, 0.03);
-    --grain-opacity: 0.055;
+    /* Vintage Culinary Line-Art Menu Paper Tokens (Dark) */
+    --menu-ink: rgba(237, 235, 228, 0.075);
+    --menu-ink-fine: rgba(237, 235, 228, 0.045);
+    --menu-ink-accent: rgba(77, 154, 114, 0.2);
+    --menu-ornament: rgba(201, 164, 92, 0.18);
 
-    --success: #4ade80;
-    --success-soft: rgba(74, 222, 128, 0.13);
-    --danger: #f87171;
-    --danger-soft: rgba(248, 113, 113, 0.13);
+    /* Deep Pine-Obsidian Footer Band */
+    --footer-bg: #090c0a;
+    --footer-border: #202a24;
+    --footer-text: #edebe4;
+    --footer-secondary: #a9b2aa;
+    --footer-muted: #737e75;
+    --footer-accent: #4d9a72;
 
-    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.32);
-    --shadow-sm: 0 10px 28px rgba(0, 0, 0, 0.42);
-    --shadow-hover: 0 18px 40px rgba(0, 0, 0, 0.56);
+    /* Tactile ambient lighting & dark lacquer grain tokens (Dark) */
+    --bg-glow-1: rgba(77, 154, 114, 0.1);
+    --bg-glow-2: rgba(201, 164, 92, 0.065);
+    --grain-opacity: 0.052;
+
+    --success: #5eb085;
+    --success-soft: rgba(94, 176, 133, 0.14);
+    --danger: #e06c75;
+    --danger-soft: rgba(224, 108, 117, 0.14);
+
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.34);
+    --shadow-sm: 0 10px 28px rgba(0, 0, 0, 0.44);
+    --shadow-hover: 0 18px 40px rgba(0, 0, 0, 0.58);
     --shadow-modal: 0 28px 72px rgba(0, 0, 0, 0.68);
 
-    --glass-bg: rgba(14, 13, 12, 0.92);
-    --glass-bg-strong: #171513;
-    --glass-bg-subtle: #201d1a;
-    --glass-border-outer: #2b2723;
+    --glass-bg: rgba(13, 17, 15, 0.92);
+    --glass-bg-strong: #141a16;
+    --glass-bg-subtle: #1c241f;
+    --glass-border-outer: #26312a;
     --glass-highlight: transparent;
     --glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
     --glass-blur: blur(10px);
@@ -110,42 +140,55 @@ html[data-theme="light"] {
 }
 
 html[data-theme="dark"] {
-  /* Dark Mode — Late-Night Izakaya / Supper Club */
-  --bg: #0e0d0c;
-  --surface: #171513;
-  --surface-subtle: #201d1a;
-  --surface-hover: #2a2622;
-  --border: #2b2723;
-  --border-strong: #3f3932;
+  /* Dark Mode — 01 · Forest & Stone */
+  --bg: #0d110f;
+  --band-warm: rgba(20, 26, 22, 0.62);
+  --surface: #141a16;
+  --surface-subtle: #1c241f;
+  --surface-hover: #253029;
+  --border: #26312a;
+  --border-strong: #37463d;
 
-  --text-primary: #f3efea;
-  --text-secondary: #b6ada2;
-  --text-muted: #7f766c;
+  --text-primary: #edebe4;
+  --text-secondary: #a9b2aa;
+  --text-muted: #768178;
 
-  --accent: #d45531;
-  --accent-hover: #e06844;
-  --accent-soft: rgba(212, 85, 49, 0.16);
-  --accent-foreground: #0e0d0c;
+  --accent: #4d9a72;
+  --accent-hover: #5eb085;
+  --accent-soft: rgba(77, 154, 114, 0.16);
+  --accent-foreground: #0d110f;
+  --star-accent: #c9a45c;
 
-  --bg-glow-1: rgba(212, 85, 49, 0.12);
-  --bg-glow-2: rgba(180, 114, 46, 0.08);
-  --bg-grid: rgba(243, 239, 234, 0.03);
-  --grain-opacity: 0.055;
+  --menu-ink: rgba(237, 235, 228, 0.075);
+  --menu-ink-fine: rgba(237, 235, 228, 0.045);
+  --menu-ink-accent: rgba(77, 154, 114, 0.2);
+  --menu-ornament: rgba(201, 164, 92, 0.18);
 
-  --success: #4ade80;
-  --success-soft: rgba(74, 222, 128, 0.13);
-  --danger: #f87171;
-  --danger-soft: rgba(248, 113, 113, 0.13);
+  --footer-bg: #090c0a;
+  --footer-border: #202a24;
+  --footer-text: #edebe4;
+  --footer-secondary: #a9b2aa;
+  --footer-muted: #737e75;
+  --footer-accent: #4d9a72;
 
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.32);
-  --shadow-sm: 0 10px 28px rgba(0, 0, 0, 0.42);
-  --shadow-hover: 0 18px 40px rgba(0, 0, 0, 0.56);
+  --bg-glow-1: rgba(77, 154, 114, 0.1);
+  --bg-glow-2: rgba(201, 164, 92, 0.065);
+  --grain-opacity: 0.052;
+
+  --success: #5eb085;
+  --success-soft: rgba(94, 176, 133, 0.14);
+  --danger: #e06c75;
+  --danger-soft: rgba(224, 108, 117, 0.14);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.34);
+  --shadow-sm: 0 10px 28px rgba(0, 0, 0, 0.44);
+  --shadow-hover: 0 18px 40px rgba(0, 0, 0, 0.58);
   --shadow-modal: 0 28px 72px rgba(0, 0, 0, 0.68);
 
-  --glass-bg: rgba(14, 13, 12, 0.92);
-  --glass-bg-strong: #171513;
-  --glass-bg-subtle: #201d1a;
-  --glass-border-outer: #2b2723;
+  --glass-bg: rgba(13, 17, 15, 0.92);
+  --glass-bg-strong: #141a16;
+  --glass-bg-subtle: #1c241f;
+  --glass-border-outer: #26312a;
   --glass-highlight: transparent;
   --glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
   --glass-blur: blur(10px);
@@ -200,7 +243,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Tactile Editorial Canvas: warm ambient lighting + whisper architectural grid */
+/* Soft Botanical Ambient Editorial Lighting Wash (paired with CulinaryMenuBackdrop) */
 body::before {
   content: "";
   position: fixed;
@@ -209,16 +252,7 @@ body::before {
   pointer-events: none;
   background-image:
     radial-gradient(ellipse 68% 54% at 14% 8%, var(--bg-glow-1) 0%, transparent 68%),
-    radial-gradient(ellipse 58% 48% at 88% 84%, var(--bg-glow-2) 0%, transparent 70%),
-    linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
-  background-size:
-    100% 100%,
-    100% 100%,
-    56px 56px,
-    56px 56px;
-  mask-image: radial-gradient(ellipse 92% 90% at 50% 42%, #000 55%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 92% 90% at 50% 42%, #000 55%, transparent 100%);
+    radial-gradient(ellipse 58% 48% at 88% 84%, var(--bg-glow-2) 0%, transparent 70%);
 }
 
 /* Fine analog paper / film grain texture overlay (zero external assets) */

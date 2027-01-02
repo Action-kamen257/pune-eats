@@ -2,7 +2,7 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--bg);
+  background: transparent;
   color: var(--text-primary);
 }
 
@@ -127,10 +127,10 @@
   color: var(--text-secondary);
 }
 
-/* Compact Editorial Directory Masthead */
+/* Compact Editorial Directory Masthead (Warm Linen Band) */
 .hero {
-  border-bottom: 1px solid var(--border);
-  background: var(--bg);
+  border-bottom: 1px solid var(--border-strong);
+  background: var(--band-warm);
 }
 
 .heroInner {

@@ -103,7 +103,7 @@
 }
 
 .heartBtnActive {
-  background: rgba(184, 59, 29, 0.9);
+  background: rgba(30, 77, 54, 0.92);
   border-color: rgba(255, 255, 255, 0.35);
   color: #ffffff;
 }
@@ -215,7 +215,7 @@
 }
 
 .ratingBadgeHigh svg {
-  color: var(--accent);
+  color: var(--star-accent);
 }
 
 .locality {
@@ -458,6 +458,226 @@
   color: var(--text-secondary);
 }
 
+/* Modal Overview / Menu Editorial Tabs */
+.modalTabs {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 16px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.modalTab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  padding: 4px 0 6px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 150ms var(--ease);
+}
+
+.modalTab:hover {
+  color: var(--text-primary);
+}
+
+.modalTabActive {
+  color: var(--accent);
+}
+
+.modalTabActive::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+}
+
+.tabCount {
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 6px;
+  border-radius: var(--radius-control);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+}
+
+.mustOrderBar {
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+}
+
+.mustOrderBar:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+
+.mustOrderCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mustOrderKicker {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--star-accent);
+}
+
+.mustOrderName {
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.mustOrderAction {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+/* Restaurant Menu Panel */
+.menuPanel {
+  padding: 16px 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.menuSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.menuSectionTitle {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 400;
+  color: var(--text-primary);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.menuList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.menuItem {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.menuItemMain {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.menuItemHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.dietDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  border: 1.5px solid currentColor;
+  display: inline-block;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.dietDot::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.dietVeg {
+  color: #2f7d4c;
+}
+
+.dietNonVeg {
+  color: #b43b3b;
+}
+
+.dishName {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.sigTag {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--star-accent);
+  border: 1px solid color-mix(in srgb, var(--star-accent) 45%, transparent);
+  padding: 1px 6px;
+  border-radius: var(--radius-control);
+}
+
+.dishDesc {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.dishPrice {
+  font-size: 0.86rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  white-space: nowrap;
+  padding-top: 1px;
+}
+
+.menuNote {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+
 .detailsGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -492,7 +712,7 @@
 }
 
 .detailValue svg {
-  color: var(--accent);
+  color: var(--star-accent);
   flex-shrink: 0;
 }
 

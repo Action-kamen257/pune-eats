@@ -1,138 +1,136 @@
-.bowl {
+.wrap {
   position: relative;
-  display: inline-block;
-  width: var(--bowl-size, 42px);
-  height: var(--bowl-size, 42px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  vertical-align: middle;
-}
-
-.img {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-  image-rendering: -webkit-optimize-contrast;
-}
-
-.steam {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 2;
-  pointer-events: none;
   overflow: visible;
-  filter: drop-shadow(0 1px 4px rgba(255, 240, 214, 0.28));
 }
 
-.mist {
-  transform-origin: 100px 102px;
-  animation: steamMistPulse 3.2s ease-in-out infinite;
+.svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.cupStroke {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cupDetail {
+  fill: none;
+  stroke: var(--star-accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0.78;
+}
+
+.teaSurface {
+  fill: color-mix(in srgb, var(--star-accent) 28%, transparent);
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+
+.saucerStroke {
+  fill: none;
+  stroke: var(--star-accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.steamLayer {
+  pointer-events: none;
 }
 
 .wisp {
+  fill: none;
   transform-box: fill-box;
   transform-origin: 50% 100%;
   will-change: transform, opacity;
 }
 
-.wisp1 {
-  animation: ramenSteamRiseA 2.9s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
-  animation-delay: -0.4s;
+.wispCenter {
+  animation: chaiSteamCenter 2.8s ease-in-out infinite;
+  animation-delay: -0.5s;
 }
 
-.wisp2 {
-  animation: ramenSteamRiseB 3.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
-  animation-delay: -1.65s;
+.wispLeft {
+  animation: chaiSteamLeft 3.3s ease-in-out infinite;
+  animation-delay: -1.6s;
 }
 
-.wisp3 {
-  animation: ramenSteamRiseC 3.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
-  animation-delay: -2.6s;
+.wispRight {
+  animation: chaiSteamRight 3.1s ease-in-out infinite;
+  animation-delay: -2.4s;
 }
 
-@keyframes steamMistPulse {
-  0%, 100% {
-    opacity: 0.45;
-    transform: scale(0.95);
-  }
-  50% {
-    opacity: 0.85;
-    transform: scale(1.08);
-  }
-}
-
-@keyframes ramenSteamRiseA {
+@keyframes chaiSteamCenter {
   0% {
     opacity: 0;
-    transform: translate3d(0px, 12px, 0) scale(0.56, 0.62);
-  }
-  18% {
-    opacity: 0.94;
-    transform: translate3d(-2px, 2px, 0) scale(0.94, 1);
-  }
-  55% {
-    opacity: 0.82;
-    transform: translate3d(3px, -18px, 0) scale(1.05, 1.08);
-  }
-  84% {
-    opacity: 0.34;
-    transform: translate3d(-2px, -36px, 0) scale(0.95, 1.14);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(1px, -46px, 0) scale(0.84, 1.18);
-  }
-}
-
-@keyframes ramenSteamRiseB {
-  0% {
-    opacity: 0;
-    transform: translate3d(0px, 12px, 0) scale(0.52, 0.6);
+    transform: translate3d(0px, 4px, 0) scale(0.76, 0.65);
   }
   20% {
-    opacity: 0.88;
-    transform: translate3d(2px, 1px, 0) scale(0.92, 0.98);
+    opacity: 0.95;
+    transform: translate3d(-1px, 0px, 0) scale(0.95, 0.95);
   }
-  58% {
-    opacity: 0.74;
-    transform: translate3d(-3px, -19px, 0) scale(1.04, 1.08);
-  }
-  85% {
-    opacity: 0.28;
-    transform: translate3d(2px, -35px, 0) scale(0.92, 1.14);
+  65% {
+    opacity: 0.62;
+    transform: translate3d(1.6px, -7px, 0) scale(1.06, 1.12);
   }
   100% {
     opacity: 0;
-    transform: translate3d(-1px, -44px, 0) scale(0.8, 1.16);
+    transform: translate3d(-1px, -13px, 0) scale(1.16, 1.24);
   }
 }
 
-@keyframes ramenSteamRiseC {
+@keyframes chaiSteamLeft {
   0% {
     opacity: 0;
-    transform: translate3d(0px, 11px, 0) scale(0.5, 0.58);
+    transform: translate3d(1px, 4px, 0) scale(0.75, 0.65);
   }
-  22% {
-    opacity: 0.72;
-    transform: translate3d(-2px, 0px, 0) scale(0.88, 0.96);
+  24% {
+    opacity: 0.85;
+    transform: translate3d(-1px, 0px, 0) scale(0.94, 0.95);
   }
-  60% {
-    opacity: 0.58;
-    transform: translate3d(3px, -20px, 0) scale(1.02, 1.06);
+  68% {
+    opacity: 0.5;
+    transform: translate3d(-2.2px, -6.5px, 0) scale(1.05, 1.1);
   }
   100% {
     opacity: 0;
-    transform: translate3d(-2px, -42px, 0) scale(0.78, 1.14);
+    transform: translate3d(-0.6px, -12px, 0) scale(1.14, 1.2);
+  }
+}
+
+@keyframes chaiSteamRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(-1px, 4px, 0) scale(0.75, 0.65);
+  }
+  22% {
+    opacity: 0.82;
+    transform: translate3d(1px, 0px, 0) scale(0.94, 0.95);
+  }
+  68% {
+    opacity: 0.48;
+    transform: translate3d(2.2px, -6.5px, 0) scale(1.06, 1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0.6px, -12px, 0) scale(1.15, 1.2);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mist,
-  .wisp {
+  .wispCenter,
+  .wispLeft,
+  .wispRight {
     animation: none;
+    opacity: 0.6;
   }
 }

@@ -1,4 +1,4 @@
-import { Instrument_Serif, DM_Sans } from "next/font/google";
+import { Instrument_Serif, DM_Sans, Bebas_Neue } from "next/font/google";
 import "./globals.css";
 
 const instrumentSerif = Instrument_Serif({
@@ -14,6 +14,12 @@ const dmSans = DM_Sans({
   weight: ["400", "500", "600", "700"],
 });
 
+const bebasNeue = Bebas_Neue({
+  variable: "--font-wordmark-loaded",
+  subsets: ["latin"],
+  weight: "400",
+});
+
 export const metadata = {
   title: "Pune Eats — Editorial Dining Guide for Pune",
   description:
@@ -27,7 +33,7 @@ export default function RootLayout({ children }) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${instrumentSerif.variable} ${dmSans.variable}`}
+      className={`${instrumentSerif.variable} ${dmSans.variable} ${bebasNeue.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />

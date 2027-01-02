@@ -25,6 +25,8 @@ import SortSelect from "../components/SortSelect";
 import RatingSegmentedControl from "../components/RatingSegmentedControl";
 import BudgetSlider from "../components/BudgetSlider";
 import RamenBowlLogo from "../components/RamenBowlLogo";
+import Loading from "./loading";
+import { getRestaurantPhotos } from "../lib/foodPhotos";
 import { supabase } from "../lib/supabase";
 
 const SKELETON_COUNT = 12;
@@ -83,6 +85,8 @@ export default function Home() {
 
   const [restaurants, setRestaurants] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState("");
+  const [retryTick, setRetryTick] = useState(0);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
@@ -244,6 +248,7 @@ export default function Home() {
 
     const fetchRestaurants = async () => {
       setLoading(true);
+      setFetchError("");
       try {
         const limit = 12;
         const from = (page - 1) * limit;
@@ -291,6 +296,7 @@ export default function Home() {
 
         if (error) {
           console.error("Error fetching restaurants:", error);
+          setFetchError("Could not load restaurants right now. Please try again.");
         } else {
           const normalized = (data || []).map(normalizeRestaurant);
           const totalCount = count || 0;
@@ -300,6 +306,7 @@ export default function Home() {
         }
       } catch (err) {
         console.error("Error fetching restaurants:", err);
+        setFetchError("Connection failed. Please check your network and retry.");
       } finally {
         setLoading(false);
       }
@@ -310,7 +317,7 @@ export default function Home() {
     }, 250);
 
     return () => clearTimeout(delayDebounceFn);
-  }, [authChecked, user, guestMode, search, minRating, maxCost, sort, page]);
+  }, [authChecked, user, guestMode, search, minRating, maxCost, sort, page, retryTick]);
 
   const handleFilterChange = (setter, value) => {
     setter(value);
@@ -520,7 +527,7 @@ export default function Home() {
   };
 
   if (!authChecked) {
-    return <div className={styles.container} aria-busy="true" />;
+    return <Loading />;
   }
 
   if (!user && !guestMode) {
@@ -639,16 +646,20 @@ export default function Home() {
             </div>
           ) : (
             <div className={styles.grid}>
-              {eatlistItems.map((restaurant) => (
-                <RestaurantCard
-                  key={restaurant._id}
-                  restaurant={restaurant}
-                  isFavorite={true}
-                  userRating={userRatings[restaurant._id]}
-                  onToggleFavorite={handleToggleFavorite}
-                  onClick={() => setSelectedRestaurant(restaurant)}
-                />
-              ))}
+              {(() => {
+                const usedCovers = new Set();
+                return eatlistItems.map((restaurant) => (
+                  <RestaurantCard
+                    key={restaurant._id}
+                    restaurant={restaurant}
+                    photos={getRestaurantPhotos(restaurant, 4, usedCovers)}
+                    isFavorite={true}
+                    userRating={userRatings[restaurant._id]}
+                    onToggleFavorite={handleToggleFavorite}
+                    onClick={() => setSelectedRestaurant(restaurant)}
+                  />
+                ));
+              })()}
             </div>
           )}
         </main>
@@ -660,9 +671,7 @@ export default function Home() {
                 <span className={styles.heroKicker}>
                   Pune Dining Guide · {total ? total.toLocaleString() : "4,698"} Places
                 </span>
-                <h1 className={styles.heroTitle}>
-                  Explore <em className={styles.heroAccent}>Pune</em>
-                </h1>
+                <h1 className={styles.heroTitle}>Pune Directory</h1>
               </div>
 
               <div
@@ -843,6 +852,18 @@ export default function Home() {
                   </div>
                 ))}
               </div>
+            ) : fetchError ? (
+              <div className={styles.noResults} role="alert">
+                <h3>Could not load restaurants</h3>
+                <p>{fetchError}</p>
+                <button
+                  type="button"
+                  onClick={() => setRetryTick((t) => t + 1)}
+                  className={`${styles.btn} ${styles.btnPrimary}`}
+                >
+                  Retry
+                </button>
+              </div>
             ) : restaurants.length === 0 ? (
               <div className={styles.noResults}>
                 <h3>No matching restaurants</h3>
@@ -858,16 +879,20 @@ export default function Home() {
             ) : (
               <>
                 <div className={styles.grid}>
-                  {restaurants.map((restaurant) => (
-                    <RestaurantCard
-                      key={restaurant._id}
-                      restaurant={restaurant}
-                      isFavorite={Boolean(eatlistIds[restaurant._id])}
-                      userRating={userRatings[restaurant._id]}
-                      onToggleFavorite={handleToggleFavorite}
-                      onClick={() => setSelectedRestaurant(restaurant)}
-                    />
-                  ))}
+                  {(() => {
+                    const usedCovers = new Set();
+                    return restaurants.map((restaurant) => (
+                      <RestaurantCard
+                        key={restaurant._id}
+                        restaurant={restaurant}
+                        photos={getRestaurantPhotos(restaurant, 4, usedCovers)}
+                        isFavorite={Boolean(eatlistIds[restaurant._id])}
+                        userRating={userRatings[restaurant._id]}
+                        onToggleFavorite={handleToggleFavorite}
+                        onClick={() => setSelectedRestaurant(restaurant)}
+                      />
+                    ));
+                  })()}
                 </div>
 
                 {pages > 1 && (

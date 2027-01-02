@@ -80,9 +80,9 @@ const CUISINE_PHOTOS = {
   ],
   kebab: [
     "https://images.unsplash.com/photo-1529042410759-befb1204b468?auto=format&fit=crop&w=640&h=400&q=75",
-    "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=640&h=400&q=75",
-    "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=640&h=400&q=75",
-    "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=640&h=400&q=75",
+    "https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=640&h=400&q=75",
+    "https://images.unsplash.com/photo-1603360946369-dc9bb6258143?auto=format&fit=crop&w=640&h=400&q=75",
+    "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=640&h=400&q=75",
   ],
   "healthy food": [
     "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=640&h=400&q=75",
@@ -137,10 +137,16 @@ function hashSeed(input) {
   return Math.abs(h);
 }
 
-export function getRestaurantPhotos(restaurant, count = 4) {
+const ALL_UNIQUE_PHOTOS = Array.from(
+  new Set(Object.values(CUISINE_PHOTOS).flat())
+);
+
+export function getRestaurantPhotos(restaurant, count = 4, usedCovers = null) {
   // Prefer custom stored photos from Supabase if present
   if (Array.isArray(restaurant?.photos) && restaurant.photos.length > 0) {
-    return restaurant.photos.slice(0, count);
+    const custom = restaurant.photos.slice(0, count);
+    if (usedCovers && custom[0]) usedCovers.add(custom[0]);
+    return custom;
   }
 
   const seed = hashSeed(restaurant?._id ?? restaurant?.name ?? "pune");
@@ -157,34 +163,53 @@ export function getRestaurantPhotos(restaurant, count = 4) {
     }
   }
 
-  const picked = [];
-  const seen = new Set();
+  const candidates = [];
+  const candSeen = new Set();
 
-  // Round-robin across the restaurant's matched cuisines so multi-cuisine cards showcase variety
   if (matchedPools.length > 0) {
     let round = 0;
-    while (picked.length < count && round < 4) {
-      for (let p = 0; p < matchedPools.length && picked.length < count; p++) {
+    while (round < 4) {
+      for (let p = 0; p < matchedPools.length; p++) {
         const pool = matchedPools[(p + seed) % matchedPools.length];
         const url = pool[(seed + round + p) % pool.length];
-        if (!seen.has(url)) {
-          seen.add(url);
-          picked.push(url);
+        if (!candSeen.has(url)) {
+          candSeen.add(url);
+          candidates.push(url);
         }
       }
       round++;
     }
   }
 
-  // Fill any remaining slots from fallback pool
-  let idx = seed % FALLBACK_POOL.length;
-  while (picked.length < count) {
-    const url = FALLBACK_POOL[idx % FALLBACK_POOL.length];
-    if (!seen.has(url)) {
-      seen.add(url);
-      picked.push(url);
+  // Append remaining global unique pool deterministically
+  const startIdx = seed % ALL_UNIQUE_PHOTOS.length;
+  for (let i = 0; i < ALL_UNIQUE_PHOTOS.length; i++) {
+    const url = ALL_UNIQUE_PHOTOS[(startIdx + i) % ALL_UNIQUE_PHOTOS.length];
+    if (!candSeen.has(url)) {
+      candSeen.add(url);
+      candidates.push(url);
     }
-    idx++;
+  }
+
+  // Ensure the cover photo (index 0) is never repeated across cards on the same page
+  const picked = [];
+  const pickedSet = new Set();
+  if (usedCovers) {
+    const uniqueCover =
+      candidates.find((url) => !usedCovers.has(url)) || candidates[0];
+    if (uniqueCover) {
+      picked.push(uniqueCover);
+      pickedSet.add(uniqueCover);
+      usedCovers.add(uniqueCover);
+    }
+  }
+
+  for (const url of candidates) {
+    if (picked.length >= count) break;
+    if (!pickedSet.has(url)) {
+      picked.push(url);
+      pickedSet.add(url);
+    }
   }
 
   return picked;
